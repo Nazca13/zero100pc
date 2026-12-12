@@ -9,7 +9,7 @@ npm run dev        # http://localhost:3000
 ```
 | Halaman | URL |
 |---|---|
-| Beranda (pilih kursi) | `/` |
+| Beranda (pilih nomor PC) | `/` |
 | Menu pelanggan | `/order/zero100-moi/VIP-04` |
 | Login staff | `/login` |
 | Kasir & dapur | `/kasir` |
@@ -19,6 +19,7 @@ Akun demo: **owner@zero100.id / owner123**, **kasir@zero100.id / kasir123**.
 Uji di HP: buka `http://<IP-LAN-laptop>:3000/order/zero100-moi/REG-05`, kasir di laptop.
 
 ## Dokumentasi
+- [`docs/PANDUAN_DEMO.md`](docs/PANDUAN_DEMO.md) — **panduan mencoba demo untuk client**
 - [`docs/PRD.md`](docs/PRD.md) — produk, peran, fitur
 - [`docs/DESIGN.md`](docs/DESIGN.md) — sistem desain & tema white-label
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) — log pengerjaan per step

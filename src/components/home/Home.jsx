@@ -1,36 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, MousePointerClick } from "lucide-react";
 import { usePosDemo } from "@/context/PosDemoContext";
 import { ORDER_STATUS, TENANT_SLUG, ZONES } from "@/data/mockData";
-import { formatRupiah } from "@/lib/format";
-import { Plus } from "lucide-react";
 import BrandMark from "@/components/ui/BrandMark";
-import FoodArt from "@/components/ui/FoodArt";
 import { Skeleton, Splash } from "@/components/ui/Loader";
 import styles from "./Home.module.css";
 
 const SPRING = { type: "spring", stiffness: 420, damping: 32 };
-
-const STEPS = [
-  ["Pilih kursi", "Scan stiker QR di meja, atau ketuk kursimu di denah. Lokasi terkunci supaya pelayan tidak salah antar."],
-  ["Pilih menu", "Atur level pedas, es atau panas, dan tulis catatan untuk dapur."],
-  ["Bayar QRIS", "Nominal terisi otomatis dan dana langsung masuk ke rekening outlet."],
-  ["Tunggu di kursi", "Pantau status pesanan sampai makanan tiba di mejamu."],
-];
+const LAST_SEAT_KEY = "zero100.lastSeat";
 
 export default function Home() {
-  const { brand, tables, menu, orders, categories, hydrated } = usePosDemo();
-  const [seat, setSeat] = useState("VIP-04");
-  const [cat, setCat] = useState("Semua");
+  const router = useRouter();
+  const { brand, tables, orders, hydrated } = usePosDemo();
+  const [seat, setSeat] = useState("");
+  const label = brand.labels.seat;
+  // Acronyms like "PC" stay uppercase mid-sentence.
+  const lower = label === label.toUpperCase() ? label : label.toLowerCase();
+
+  // Returning customers usually sit at the same spot; preselect it.
+  /* eslint-disable react-hooks/set-state-in-effect -- reads localStorage after hydration */
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const last = window.localStorage.getItem(LAST_SEAT_KEY);
+      if (last && tables.some((t) => t.code === last)) setSeat(last);
+    } catch {
+      // ignore
+    }
+  }, [hydrated, tables]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const cooking = hydrated ? orders.filter((o) => o.status === ORDER_STATUS.PREPARING).length : 0;
-  const open = hydrated ? menu.filter((m) => m.available).length : 0;
   const zoneOf = ZONES.find((z) => z.id === tables.find((t) => t.code === seat)?.zone);
-  const orderHref = `/order/${TENANT_SLUG}/${seat}`;
-  const groups = categories.filter((c) => cat === "Semua" || c === cat);
+
+  function go() {
+    if (!seat) return;
+    try {
+      window.localStorage.setItem(LAST_SEAT_KEY, seat);
+    } catch {
+      // ignore
+    }
+    router.push(`/order/${TENANT_SLUG}/${seat}`);
+  }
+
+  const steps = [
+    [`Pilih ${label}`, `Ketuk nomor ${lower} kamu di sini, atau scan stiker QR yang ada di ${lower}.`],
+    ["Pilih menu & bayar", "Atur level pedas, es atau panas, tulis catatan dapur, lalu bayar QRIS sekali scan."],
+    ["Main terus", `Pantau status pesanan. Makanan diantar langsung ke ${lower} kamu.`],
+  ];
 
   return (
     <div className={styles.page}>
@@ -38,130 +60,60 @@ export default function Home() {
 
       <header className={styles.nav}>
         <BrandMark size={32} sub />
-        <nav aria-label="Navigasi utama">
-          <a href="#menu">Menu</a>
-          <a href="#cara">Cara pesan</a>
-          <Link href="/login" className={styles.staffLink}>
-            Staff
-          </Link>
-        </nav>
+        <Link href="/login" className={styles.staffLink}>
+          Staff
+        </Link>
       </header>
 
-      <section className={styles.hero}>
-        <motion.div className={styles.copy} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={SPRING}>
-          <p className={styles.status}>
-            <span className={styles.dot} aria-hidden="true" />
-            {hydrated ? (cooking > 0 ? `${cooking} pesanan sedang dimasak` : "Dapur siap menerima pesanan") : "Menyambung ke dapur"}
-          </p>
-          <h1>
-            {brand.labels.headline}
-            <br />
-            <span>{brand.labels.subheadline}</span>
-          </h1>
-          <p className={styles.lead}>
-            Pilih kursi atau ruanganmu, pesan lewat HP, bayar QRIS. Tidak perlu install aplikasi dan tidak perlu berdiri dari game. Rata-rata
-            pesanan tiba dalam 8 menit, tanpa biaya admin.
-          </p>
-          <div className={styles.cta}>
-            <Link href={orderHref} className="btn btn-primary">
-              Pesan ke {seat}
-            </Link>
-            <a href="#menu" className="btn btn-ghost">
-              Lihat menu
-            </a>
-          </div>
-        </motion.div>
+      <motion.section className={styles.pick} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={SPRING}>
+        <p className={styles.status}>
+          <span className={styles.dot} aria-hidden="true" />
+          {hydrated ? (cooking > 0 ? `${cooking} pesanan sedang dimasak` : "Dapur siap menerima pesanan") : "Menyambung ke dapur"}
+        </p>
+        <h1>
+          Kamu di {lower} <span>nomor berapa?</span>
+        </h1>
+        <p className={styles.lead}>Ketuk nomor yang tertempel di {lower} kamu, lalu pilih menu. Pesanan diantar langsung ke tempatmu.</p>
 
-        <motion.figure className={styles.plan} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.08 }}>
-          <figcaption>
-            <strong>Denah lounge</strong>
-            <span>Ketuk {brand.labels.seat.toLowerCase()} kamu</span>
-          </figcaption>
-          <div className={styles.zones}>
-            {ZONES.map((z) => {
-              const list = tables.filter((t) => t.zone === z.id);
-              return (
-                <div key={z.id} className={styles.zone}>
-                  <div className={styles.zoneName}>{z.label}</div>
-                  <div className={styles.seats}>
-                    {!hydrated
-                      ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className={styles.seatSkel} />)
-                      : list.map((t) => (
-                          <button key={t.code} type="button" className={styles.seat} aria-pressed={seat === t.code} onClick={() => setSeat(t.code)}>
-                            {t.code.replace(/^[A-Z]+-/, "")}
-                            <span className={styles.seatTip}>{t.code}</span>
-                          </button>
-                        ))}
-                  </div>
+        <div className={styles.zones}>
+          {ZONES.map((z) => {
+            const list = tables.filter((t) => t.zone === z.id);
+            if (hydrated && !list.length) return null;
+            return (
+              <section key={z.id} className={styles.zone} aria-label={z.label}>
+                <h2>
+                  {z.label}
+                  {hydrated && <small>{list.length}</small>}
+                </h2>
+                <div className={styles.seats}>
+                  {!hydrated
+                    ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className={styles.seatSkel} />)
+                    : list.map((t) => (
+                        <button
+                          key={t.code}
+                          type="button"
+                          className={styles.seat}
+                          aria-pressed={seat === t.code}
+                          aria-label={`${label} ${t.code}`}
+                          onClick={() => setSeat(t.code)}
+                        >
+                          <strong>{t.code.replace(/^[A-Z]+-/, "")}</strong>
+                          <small>{t.code.split("-")[0]}</small>
+                        </button>
+                      ))}
                 </div>
-              );
-            })}
-          </div>
-          <div className={styles.slip}>
-            <div>
-              <small>{brand.labels.seat} dipilih</small>
-              <strong className="mono">{seat}</strong>
-              <span>{zoneOf?.label}</span>
-            </div>
-            <Link href={orderHref} className="btn btn-primary">
-              Lanjut pilih menu
-            </Link>
-          </div>
-        </motion.figure>
-      </section>
-
-      <section id="menu" className={styles.section}>
-        <div className={styles.head}>
-          <h2>Menu hari ini</h2>
-          <div className={styles.tabs} role="group" aria-label="Filter kategori">
-            {["Semua", ...categories].map((c) => (
-              <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}>
-                {c}
-                {cat === c && <motion.span layoutId="homeTab" className={styles.tabLine} transition={SPRING} />}
-              </button>
-            ))}
-          </div>
+              </section>
+            );
+          })}
         </div>
-        <p className={styles.count}>{hydrated ? `${open} dari ${menu.length} menu tersedia` : "Memuat menu"}</p>
-
-        <ul className={styles.board}>
-          {!hydrated
-            ? Array.from({ length: 8 }).map((_, i) => (
-                <li key={i}>
-                  <Skeleton style={{ height: 230 }} />
-                </li>
-              ))
-            : menu
-                .filter((m) => groups.includes(m.category))
-                .map((m) => (
-                  <li key={m.id}>
-                    <Link href={orderHref} className={styles.item} data-off={!m.available || undefined}>
-                      <span className={styles.itemPhoto}>
-                        <FoodArt item={m} />
-                        {!m.available && <span className={styles.soldOut}>Stok habis</span>}
-                      </span>
-                      <span className={styles.itemCat}>{m.category}</span>
-                      <span className={styles.itemName}>{m.name}</span>
-                      <span className={styles.itemFoot}>
-                        <span className="mono">{formatRupiah(m.price)}</span>
-                        <span className={styles.itemAdd} aria-hidden="true">
-                          <Plus size={16} strokeWidth={2.5} />
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-        </ul>
-      </section>
+      </motion.section>
 
       <section id="cara" className={styles.section}>
-        <div className={styles.head}>
-          <h2>Cara pesan</h2>
-        </div>
+        <h2 className={styles.sectionTitle}>Cara pesan</h2>
         <ol className={styles.steps}>
-          {STEPS.map(([title, text], i) => (
+          {steps.map(([title, text], i) => (
             <li key={title}>
-              <span className="mono">{String(i + 1).padStart(2, "0")}</span>
+              <span className="mono">{i + 1}</span>
               <h3>{title}</h3>
               <p>{text}</p>
             </li>
@@ -188,6 +140,28 @@ export default function Home() {
         <span>{brand.address?.split("\n")[0]}</span>
         <span>Berjalan di browser, tanpa install di HP pelanggan maupun PC gaming.</span>
       </footer>
+
+      <div className={`${styles.barWrap} no-print`}>
+        <div className={styles.bar}>
+          <AnimatePresence mode="wait" initial={false}>
+            {seat ? (
+              <motion.div key={seat} className={styles.barSeat} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}>
+                <small>{label} kamu</small>
+                <strong className="mono">{seat}</strong>
+                <span>{zoneOf?.label}</span>
+              </motion.div>
+            ) : (
+              <motion.div key="none" className={styles.barHint} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <MousePointerClick size={18} strokeWidth={2} aria-hidden="true" />
+                Ketuk nomor {lower} kamu
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <button type="button" className="btn btn-primary" disabled={!seat} onClick={go}>
+            Pilih menu <ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

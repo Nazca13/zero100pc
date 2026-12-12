@@ -47,9 +47,9 @@ export const SEED_BRAND = {
   palette: null,
   radius: "round",
   font: "jakarta",
-  themeVersion: 3,
+  themeVersion: 4,
   labels: {
-    seat: "Kursi",
+    seat: "PC",
     headline: "Pesan dari kursimu.",
     subheadline: "Kami yang antar.",
     receiptFooter: "Terima kasih. Selamat bermain!",

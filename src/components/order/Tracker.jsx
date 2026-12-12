@@ -52,7 +52,7 @@ export default function Tracker({ order, tableCode }) {
 
   return (
     <motion.main className={styles.body} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 32 }}>
-      <Flow step={3} />
+      <Flow step={4} />
       <div className={styles.trackHead}>
         <div>
           <h1 className={styles.title}>{cancelled ? "Pesanan ditolak" : "Lacak pesanan"}</h1>

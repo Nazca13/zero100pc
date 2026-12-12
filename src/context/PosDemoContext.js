@@ -192,6 +192,7 @@ export function PosDemoProvider({ children }) {
       // New default look ships: adopt it once, keep the tenant's name, logo and color (empty logo gets the default).
       const { mode, palette, radius, font, themeVersion } = SEED_BRAND;
       initial.brand = { ...initial.brand, mode, palette, radius, font, themeVersion, logoUrl: initial.brand.logoUrl || SEED_BRAND.logoUrl };
+      if (initial.brand.labels.seat === "Kursi") initial.brand.labels = { ...initial.brand.labels, seat: SEED_BRAND.labels.seat };
       initial.menu = initial.menu.map((m) => {
         const seed = SEED_MENU.find((x) => x.id === m.id);
         return seed && !m.image ? { ...m, image: seed.image, name: seed.name, desc: seed.desc } : m;

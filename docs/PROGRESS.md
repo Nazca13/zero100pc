@@ -79,6 +79,13 @@ Playwright (Chrome): 15/15 alur utama + 4/4 lintas perangkat (mode demo) + 9/9 m
 - `themeVersion` 3: data lama di browser yang belum punya logo otomatis memakai logo default.
 - **Verifikasi**: screenshot HP & desktop (beranda, menu, login, admin, kasir) tanpa error konsol.
 
+## Alur "pilih PC dulu" + panduan client (2026-12-12)
+- Beranda kini langsung layar **"Kamu di PC nomor berapa?"**: grid nomor besar per zona, bar bawah "PC kamu • Pilih menu", PC terakhir diingat (localStorage).
+- Label lokasi default jadi "PC" (`themeVersion` 4 memigrasi "Kursi" → "PC"); indikator tahap jadi 4: Pilih PC → Pilih menu → Bayar → Lacak.
+- Toast pindah ke atas agar tidak menutupi tombol keranjang.
+- `docs/PANDUAN_DEMO.md`: panduan mencoba demo untuk client (pelanggan, kasir, owner).
+- **Verifikasi**: e2e Playwright: pilih REG-05 → tambah menu → bayar → kasir terima → HP pelanggan "Dimasak", tanpa error konsol.
+
 ## Batasan yang diketahui (demo)
 - Data tersimpan di browser + memori server dev; restart server = relay kosong (browser tetap punya datanya).
 - Relay tidak cocok untuk serverless multi-instance → diganti backend nyata.

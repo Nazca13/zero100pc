@@ -192,7 +192,7 @@ function Pay({ tableCode, cart }) {
 
   return (
     <motion.main className={styles.body} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 32 }}>
-      <Flow step={2} />
+      <Flow step={3} />
       <h1 className={styles.title}>Bayar via QRIS</h1>
 
       <section className={`${styles.card} card`} aria-label="Ringkasan pesanan">
