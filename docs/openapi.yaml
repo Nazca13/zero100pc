@@ -1,0 +1,862 @@
+openapi: 3.1.0
+info:
+  title: White-Label Self-Order POS API
+  version: 1.0.0
+  description: |
+    Kontrak API yang dibutuhkan frontend (Next.js) untuk menggantikan data layer demo.
+    Bentuk objek sama dengan state di `src/context/PosDemoContext.js`.
+    Endpoint `/public/*` dipakai pelanggan tanpa login; sisanya butuh JWT staff (Supabase Auth).
+servers:
+  - url: https://api.example.com/v1
+    description: Produksi
+  - url: http://localhost:3000/api/v1
+    description: Lokal (bila dibangun sebagai Next Route Handlers)
+tags:
+  - name: Public
+    description: Storefront pelanggan (tanpa login)
+  - name: Auth
+  - name: Orders
+  - name: Menu
+  - name: Tables
+  - name: Tenant
+    description: Brand, tema, QRIS, pengaturan
+  - name: Users
+  - name: Reports
+  - name: Files
+  - name: Backup
+security:
+  - bearerAuth: []
+
+paths:
+  /public/tenants/{slug}:
+    get:
+      tags: [Public]
+      summary: Brand, pengaturan publik, dan status buka toko
+      security: []
+      parameters: [{ $ref: "#/components/parameters/Slug" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicTenant" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /public/tenants/{slug}/tables:
+    get:
+      tags: [Public]
+      summary: Daftar meja/ruangan untuk denah di halaman utama
+      security: []
+      parameters: [{ $ref: "#/components/parameters/Slug" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Table" } }
+
+  /public/tenants/{slug}/tables/{code}:
+    get:
+      tags: [Public]
+      summary: Validasi kode meja/ruangan dari QR
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+        - { name: code, in: path, required: true, schema: { type: string, example: VIP-04 } }
+      responses:
+        "200":
+          description: Meja valid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Table" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /public/tenants/{slug}/menu:
+    get:
+      tags: [Public]
+      summary: Kategori (urut) dan menu beserta stok
+      security: []
+      parameters: [{ $ref: "#/components/parameters/Slug" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  categories: { type: array, items: { type: string }, example: [Makanan Berat, Mie Pedas, Snack, Minuman, Paket Begadang] }
+                  menu: { type: array, items: { $ref: "#/components/schemas/MenuItem" } }
+
+  /public/tenants/{slug}/checkout:
+    post:
+      tags: [Public]
+      summary: Buat sesi bayar + QRIS dinamis
+      description: Server menghitung ulang harga, layanan, pajak, dan kode unik. Tidak membuat order.
+      security: []
+      parameters: [{ $ref: "#/components/parameters/Slug" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CartInput" }
+      responses:
+        "201":
+          description: Sesi bayar dibuat
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckoutSession" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+
+  /public/tenants/{slug}/orders:
+    post:
+      tags: [Public]
+      summary: Konfirmasi "Saya Sudah Bayar" → order PENDING_VERIFICATION
+      security: []
+      parameters: [{ $ref: "#/components/parameters/Slug" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [checkoutId]
+              properties:
+                checkoutId: { type: string, format: uuid }
+                proofUrl: { type: [string, "null"], description: "Wajib bila settings.requireProof = true" }
+      responses:
+        "201":
+          description: Order dibuat; event `order:placed` disiarkan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order: { $ref: "#/components/schemas/Order" }
+                  publicToken: { type: string, description: Token untuk tracker pelanggan }
+        "410": { description: Sesi bayar kedaluwarsa, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+
+  /public/orders/{id}:
+    get:
+      tags: [Public]
+      summary: Status pesanan untuk tracker pelanggan
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+        - { name: token, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login staff (bisa langsung via Supabase Auth)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: owner@zero100.id }
+                password: { type: string, format: password }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+                  user: { $ref: "#/components/schemas/SessionUser" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: Akun dinonaktifkan, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Profil user yang sedang login
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionUser" }
+    patch:
+      tags: [Auth]
+      summary: Ubah profil sendiri (nama, email, kata sandi)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SessionUser" } } } }
+
+  /orders:
+    get:
+      tags: [Orders]
+      summary: Daftar pesanan (papan kasir & laporan)
+      parameters:
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/OrderStatus" } }
+        - { name: method, in: query, schema: { $ref: "#/components/schemas/PaymentMethod" } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: q, in: query, description: Cari id / meja / kasir, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 100, maximum: 500 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Order" } }
+                  nextCursor: { type: [string, "null"] }
+
+  /orders/manual:
+    post:
+      tags: [Orders]
+      summary: Order tunai walk-in oleh kasir (langsung PREPARING)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/CartInput"
+                - type: object
+                  properties:
+                    cashReceived: { type: integer, example: 50000 }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+
+  /orders/{id}/status:
+    patch:
+      tags: [Orders]
+      summary: Ubah status (terima, siap antar, selesai)
+      parameters: [{ $ref: "#/components/parameters/OrderId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [PREPARING, DELIVERING, COMPLETED] }
+      responses:
+        "200": { description: OK; event `order:status` disiarkan, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /orders/{id}/void:
+    post:
+      tags: [Orders]
+      summary: Tolak / batalkan pesanan (masuk audit log)
+      parameters: [{ $ref: "#/components/parameters/OrderId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 3, example: Nominal transfer tidak sesuai }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /categories:
+    get:
+      tags: [Menu]
+      summary: Kategori terurut
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Category" } } } } }
+    post:
+      tags: [Menu]
+      summary: Tambah kategori (owner)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string } } } } }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Category" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /categories/order:
+    put:
+      tags: [Menu]
+      summary: Simpan urutan kategori (hasil drag & drop)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [names], properties: { names: { type: array, items: { type: string }, example: [Minuman, Snack, Mie Pedas] } } } } }
+      responses:
+        "204": { description: OK }
+
+  /categories/{name}:
+    delete:
+      tags: [Menu]
+      summary: Hapus kategori (ditolak bila masih dipakai menu)
+      description: Frontend memakai nama kategori sebagai kunci (unik per tenant).
+      parameters: [{ name: name, in: path, required: true, schema: { type: string, example: Snack } }]
+      responses:
+        "204": { description: OK }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /menu-items:
+    post:
+      tags: [Menu]
+      summary: Tambah menu
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MenuItemInput" } } }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MenuItem" } } } }
+
+  /menu-items/{id}:
+    put:
+      tags: [Menu]
+      summary: Ubah menu
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MenuItemInput" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MenuItem" } } } }
+    delete:
+      tags: [Menu]
+      summary: Hapus menu (riwayat order tidak berubah)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: OK }
+
+  /menu-items/{id}/availability:
+    patch:
+      tags: [Menu]
+      summary: Toggle stok cepat (kasir/owner) → disiarkan ke storefront
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [available], properties: { available: { type: boolean } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MenuItem" } } } }
+
+  /tables:
+    get:
+      tags: [Tables]
+      summary: Semua meja/ruangan
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Table" } } } } }
+    post:
+      tags: [Tables]
+      summary: Tambah meja (kode unik per tenant)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Table" } } }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Table" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /tables/{code}:
+    delete:
+      tags: [Tables]
+      summary: Hapus meja
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      responses:
+        "204": { description: OK }
+
+  /tenant:
+    get:
+      tags: [Tenant]
+      summary: Seluruh konfigurasi tenant untuk staff
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  slug: { type: string, example: zero100-moi }
+                  brand: { $ref: "#/components/schemas/Brand" }
+                  settings: { $ref: "#/components/schemas/Settings" }
+                  staticQris: { type: string }
+
+  /tenant/brand:
+    patch:
+      tags: [Tenant]
+      summary: Ubah brand, tema, dan label (owner)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Brand" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Brand" } } } }
+
+  /tenant/settings:
+    patch:
+      tags: [Tenant]
+      summary: Ubah pengaturan operasional (owner)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+
+  /tenant/qris:
+    put:
+      tags: [Tenant]
+      summary: Simpan string QRIS statis (divalidasi TLV + CRC16)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [staticQris], properties: { staticQris: { type: string, example: "000201010211..." } } } } }
+      responses:
+        "200": { description: Valid & tersimpan }
+        "422":
+          description: Tidak valid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid: { type: boolean, example: false }
+                  errors: { type: array, items: { type: string }, example: ["CRC mismatch: expected 8205, got 0000"] }
+
+  /users:
+    get:
+      tags: [Users]
+      summary: Akun staff (owner)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/User" } } } } }
+    post:
+      tags: [Users]
+      summary: Tambah akun
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/UserInput" } } }
+      responses:
+        "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /users/{id}:
+    patch:
+      tags: [Users]
+      summary: Ubah akun / aktif-nonaktif / ganti kata sandi
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/UserInput" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "409": { description: Owner aktif terakhir tidak boleh dinonaktifkan, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    delete:
+      tags: [Users]
+      summary: Hapus akun (tidak boleh diri sendiri / owner terakhir)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: OK }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /reports/summary:
+    get:
+      tags: [Reports]
+      summary: KPI keuangan untuk rentang tanggal
+      parameters: [{ $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ReportSummary" } } } }
+
+  /reports/daily:
+    get:
+      tags: [Reports]
+      summary: Omzet & jumlah transaksi per hari
+      parameters: [{ $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: object, properties: { date: { type: string, format: date }, total: { type: integer }, count: { type: integer } } }
+
+  /reports/hourly:
+    get:
+      tags: [Reports]
+      summary: Distribusi jam ramai (0–23)
+      parameters: [{ $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { type: object, properties: { hour: { type: integer }, count: { type: integer } } } }
+
+  /reports/best-sellers:
+    get:
+      tags: [Reports]
+      summary: Menu terlaris
+      parameters: [{ $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }, { name: limit, in: query, schema: { type: integer, default: 8 } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { type: object, properties: { name: { type: string }, qty: { type: integer }, revenue: { type: integer } } } }
+
+  /reports/export:
+    get:
+      tags: [Reports]
+      summary: Ekspor laporan (opsional — frontend juga bisa mengekspor sendiri)
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - { name: format, in: query, required: true, schema: { type: string, enum: [xlsx, csv] } }
+      responses:
+        "200":
+          description: File
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+            text/csv: { schema: { type: string } }
+
+  /uploads:
+    post:
+      tags: [Files]
+      summary: Unggah logo / foto menu / QRIS / bukti transfer
+      description: Bukti transfer boleh diunggah tanpa login bila menyertakan `checkoutId`.
+      security: [{ bearerAuth: [] }, {}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, kind]
+              properties:
+                file: { type: string, format: binary }
+                kind: { type: string, enum: [logo, menu, qris, proof] }
+                checkoutId: { type: string, format: uuid }
+      responses:
+        "201":
+          description: OK
+          content: { application/json: { schema: { type: object, properties: { url: { type: string, format: uri } } } } }
+        "413": { description: File terlalu besar }
+
+  /backup:
+    get:
+      tags: [Backup]
+      summary: Unduh seluruh data tenant (owner)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Backup" } } } }
+
+  /backup/restore:
+    post:
+      tags: [Backup]
+      summary: Pulihkan dari backup (owner)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Backup" } } }
+      responses:
+        "204": { description: OK }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase access token. Claim `role` (owner|kasir) dan `tenant_id` wajib ada.
+
+  parameters:
+    Slug: { name: slug, in: path, required: true, schema: { type: string, example: zero100-moi } }
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    OrderId: { name: id, in: path, required: true, schema: { type: string, example: Z100-0154 } }
+    From: { name: from, in: query, required: true, schema: { type: string, format: date } }
+    To: { name: to, in: query, required: true, schema: { type: string, format: date } }
+
+  responses:
+    NotFound: { description: Tidak ditemukan, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unauthorized: { description: Email atau kata sandi salah, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Konflik status/data, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unprocessable: { description: Validasi gagal, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: STORE_CLOSED }
+        message: { type: string, example: Dapur sedang istirahat sebentar. }
+        details: { type: object, additionalProperties: true }
+
+    OrderStatus:
+      type: string
+      enum: [PENDING_VERIFICATION, PREPARING, DELIVERING, COMPLETED, CANCELLED]
+    PaymentMethod:
+      type: string
+      enum: [QRIS, CASH]
+    Zone:
+      type: string
+      enum: [reguler, vip, couple, team]
+
+    Table:
+      type: object
+      required: [code, zone]
+      properties:
+        code: { type: string, example: VIP-04 }
+        zone: { $ref: "#/components/schemas/Zone" }
+
+    Category:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Mie Pedas }
+        sort: { type: integer }
+
+    VariantOption:
+      type: object
+      properties:
+        id: { type: string, example: "5" }
+        label: { type: string, example: Level 5 }
+        price: { type: integer, description: Tambahan harga (Rp), example: 2000 }
+    VariantGroup:
+      type: object
+      properties:
+        id: { type: string, example: level }
+        label: { type: string, example: Level Pedas }
+        required: { type: boolean }
+        options: { type: array, items: { $ref: "#/components/schemas/VariantOption" } }
+
+    MenuItem:
+      type: object
+      properties:
+        id: { type: string, example: m01 }
+        name: { type: string, example: Mie Pedas Level 1–5 }
+        category: { type: string, example: Mie Pedas }
+        price: { type: integer, example: 15000 }
+        desc: { type: string }
+        image: { type: string, example: /menu/m01.jpg }
+        available: { type: boolean }
+        variants: { type: array, items: { $ref: "#/components/schemas/VariantGroup" } }
+    MenuItemInput:
+      type: object
+      required: [name, category, price]
+      properties:
+        name: { type: string }
+        category: { type: string }
+        price: { type: integer, minimum: 1 }
+        desc: { type: string }
+        image: { type: string }
+        available: { type: boolean, default: true }
+        variants: { type: array, items: { $ref: "#/components/schemas/VariantGroup" } }
+
+    CartInput:
+      type: object
+      required: [tableCode, items]
+      properties:
+        tableCode: { type: string, example: VIP-04 }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [menuId, qty]
+            properties:
+              menuId: { type: string, example: m01 }
+              qty: { type: integer, minimum: 1, example: 2 }
+              picks: { type: object, additionalProperties: { type: string }, example: { level: "3" } }
+              note: { type: string, maxLength: 120, example: tanpa bawang goreng }
+
+    CheckoutSession:
+      type: object
+      properties:
+        checkoutId: { type: string, format: uuid }
+        previewOrderId: { type: string, example: Z100-0155 }
+        subtotal: { type: integer }
+        serviceFee: { type: integer }
+        tax: { type: integer }
+        uniqueCode: { type: integer, example: 37 }
+        total: { type: integer, example: 31037 }
+        qrisPayload: { type: string, description: String EMVCo QRIS dinamis untuk dirender sebagai QR }
+        expiresAt: { type: string, format: date-time }
+
+    OrderItem:
+      type: object
+      properties:
+        menuId: { type: string }
+        name: { type: string }
+        qty: { type: integer }
+        price: { type: integer, description: Harga satuan termasuk tambahan varian }
+        variants: { type: object, additionalProperties: { type: string } }
+        variantLabel: { type: string, example: Level 3 • Es }
+        note: { type: string }
+
+    Order:
+      type: object
+      properties:
+        id: { type: string, example: Z100-0154 }
+        tableCode: { type: string }
+        zone: { $ref: "#/components/schemas/Zone" }
+        items: { type: array, items: { $ref: "#/components/schemas/OrderItem" } }
+        subtotal: { type: integer }
+        serviceFee: { type: integer }
+        tax: { type: integer }
+        uniqueCode: { type: integer }
+        total: { type: integer }
+        method: { $ref: "#/components/schemas/PaymentMethod" }
+        source: { type: string, enum: [CUSTOMER, KASIR] }
+        proof: { type: [string, "null"], description: URL bukti transfer (signed) }
+        status: { $ref: "#/components/schemas/OrderStatus" }
+        voidReason: { type: string }
+        handledBy: { type: string, description: Nama kasir terakhir yang memproses }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Brand:
+      type: object
+      properties:
+        name: { type: string, example: ZERO100 PC CAFE }
+        tagline: { type: string }
+        address: { type: string }
+        logoUrl: { type: string }
+        primary: { type: string, pattern: "^#[0-9A-Fa-f]{6}$", example: "#FACC15" }
+        mode: { type: string, enum: [light, dark, auto] }
+        palette:
+          type: [object, "null"]
+          description: Seed warna custom per mode
+          properties:
+            light: { $ref: "#/components/schemas/PaletteSeed" }
+            dark: { $ref: "#/components/schemas/PaletteSeed" }
+        radius: { type: string, enum: [sharp, soft, round] }
+        font: { type: string, enum: [jakarta, grotesk, manrope] }
+        baseUrl: { type: string, description: Alamat dasar untuk QR stiker }
+        labels:
+          type: object
+          properties:
+            seat: { type: string, example: Kursi }
+            headline: { type: string }
+            subheadline: { type: string }
+            receiptFooter: { type: string }
+    PaletteSeed:
+      type: object
+      properties:
+        canvas: { type: string, example: "#F2F3F5" }
+        surface: { type: string, example: "#FFFFFF" }
+        text: { type: string, example: "#16171A" }
+
+    Settings:
+      type: object
+      properties:
+        storeOpen: { type: boolean }
+        closedMessage: { type: string }
+        useSchedule: { type: boolean }
+        openTime: { type: string, example: "10:00" }
+        closeTime: { type: string, example: "03:00" }
+        prepMinutes: { type: integer }
+        minOrder: { type: integer }
+        maxQtyPerItem: { type: integer }
+        allowNotes: { type: boolean }
+        paymentWindowMin: { type: integer, example: 15 }
+        uniqueCode: { type: boolean }
+        uniqueMax: { type: integer, example: 99 }
+        requireProof: { type: boolean }
+        serviceType: { type: string, enum: [none, percent, fixed] }
+        serviceValue: { type: number }
+        taxPercent: { type: number }
+        soundRepeat: { type: boolean }
+        defaultPaper: { type: integer, enum: [58, 80] }
+        autoPrint: { type: boolean }
+        receiptShowLogo: { type: boolean }
+        receiptShowAddress: { type: boolean }
+        orderPrefix: { type: string, maxLength: 6, example: Z100 }
+
+    PublicTenant:
+      type: object
+      properties:
+        slug: { type: string }
+        brand: { $ref: "#/components/schemas/Brand" }
+        isOpen: { type: boolean }
+        settings:
+          type: object
+          description: Subset Settings yang aman untuk publik
+          properties:
+            closedMessage: { type: string }
+            openTime: { type: string }
+            closeTime: { type: string }
+            useSchedule: { type: boolean }
+            prepMinutes: { type: integer }
+            minOrder: { type: integer }
+            maxQtyPerItem: { type: integer }
+            allowNotes: { type: boolean }
+            requireProof: { type: boolean }
+            serviceType: { type: string }
+            serviceValue: { type: number }
+            taxPercent: { type: number }
+
+    SessionUser:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        name: { type: string }
+        role: { type: string, enum: [owner, kasir] }
+    User:
+      allOf:
+        - $ref: "#/components/schemas/SessionUser"
+        - type: object
+          properties:
+            active: { type: boolean }
+    UserInput:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 6 }
+        role: { type: string, enum: [owner, kasir] }
+        active: { type: boolean }
+
+    ReportSummary:
+      type: object
+      properties:
+        gross: { type: integer, description: Sukses + nilai void }
+        net: { type: integer, description: Transaksi sukses }
+        successCount: { type: integer }
+        qrisTotal: { type: integer }
+        qrisCount: { type: integer }
+        cashTotal: { type: integer }
+        cashCount: { type: integer }
+        voidCount: { type: integer }
+        voidTotal: { type: integer }
+        average: { type: integer }
+
+    Backup:
+      type: object
+      required: [kind, version, brand, menu]
+      properties:
+        kind: { type: string, const: pos-backup }
+        version: { type: integer, example: 1 }
+        exportedAt: { type: string, format: date-time }
+        brand: { $ref: "#/components/schemas/Brand" }
+        settings: { $ref: "#/components/schemas/Settings" }
+        tables: { type: array, items: { $ref: "#/components/schemas/Table" } }
+        categories: { type: array, items: { type: string } }
+        menu: { type: array, items: { $ref: "#/components/schemas/MenuItem" } }
+        users: { type: array, items: { $ref: "#/components/schemas/User" } }
+        orders: { type: array, items: { $ref: "#/components/schemas/Order" } }
+        orderSeq: { type: integer }
