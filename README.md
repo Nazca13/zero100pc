@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# White-Label Self-Order POS — PC Cafe & Gaming Lounge
 
-## Getting Started
+Web app pemesanan mandiri: pelanggan scan QR di meja → pesan dari HP → bayar **QRIS dinamis** → kasir dapat notifikasi real-time → struk thermal → diantar ke kursi. Bisa dijual ke banyak outlet: logo, nama, label, dan palet warna diatur dari dasbor Owner.
 
-First, run the development server:
-
+## Mulai
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
+| Halaman | URL |
+|---|---|
+| Beranda (pilih kursi) | `/` |
+| Menu pelanggan | `/order/zero100-moi/VIP-04` |
+| Login staff | `/login` |
+| Kasir & dapur | `/kasir` |
+| Owner | `/admin` |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Akun demo: **owner@zero100.id / owner123**, **kasir@zero100.id / kasir123**.
+Uji di HP: buka `http://<IP-LAN-laptop>:3000/order/zero100-moi/REG-05`, kasir di laptop.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Dokumentasi
+- [`docs/PRD.md`](docs/PRD.md) — produk, peran, fitur
+- [`docs/DESIGN.md`](docs/DESIGN.md) — sistem desain & tema white-label
+- [`docs/PROGRESS.md`](docs/PROGRESS.md) — log pengerjaan per step
+- [`docs/BACKEND_GUIDELINE.md`](docs/BACKEND_GUIDELINE.md) — panduan lengkap membangun backend
+- [`docs/openapi.yaml`](docs/openapi.yaml) — kontrak API (Swagger)
+- [`docs/schema.sql`](docs/schema.sql) — skema Postgres/Supabase + RLS
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Stack
+Next.js 16 (App Router, JavaScript), CSS Modules + CSS variables, framer-motion, lucide-react, qrcode.react, xlsx, @supabase/supabase-js. Engine QRIS di `src/lib/qris/`.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Status: frontend lengkap dengan data demo (localStorage + relay sinkron LAN). Frontend siap dicolok ke backend REST bahasa apa pun — ikuti `docs/BACKEND_GUIDELINE.md`.
+# zero100pc
