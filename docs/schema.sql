@@ -142,6 +142,42 @@ create table order_events (
 );
 create index on order_events (tenant_id, created_at desc);
 
+-- Log cetak struk (append-only). Cetak ke-2 dst = salinan, muncul di audit cetak ulang Owner.
+create table order_prints (
+  id          bigserial primary key,
+  order_id    text not null references orders(id) on delete cascade,
+  tenant_id   uuid not null references tenants(id) on delete cascade,
+  actor_id    uuid references profiles(id),
+  actor_name  text not null,
+  created_at  timestamptz not null default now()
+);
+create index on order_prints (order_id);
+
+-- Rekap tutup kasir. Angka penjualan dihitung server dari orders, bukan dipercaya dari klien.
+create table shifts (
+  id             text primary key,
+  tenant_id      uuid not null references tenants(id) on delete cascade,
+  kasir_id       uuid references profiles(id),
+  kasir_name     text not null,
+  opened_at      timestamptz not null,
+  closed_at      timestamptz not null default now(),
+  order_count    integer not null,
+  cash_count     integer not null,
+  cash_total     integer not null,
+  qris_count     integer not null,
+  qris_total     integer not null,
+  void_count     integer not null,
+  void_total     integer not null,
+  print_count    integer not null,
+  reprint_count  integer not null,
+  opening_cash   integer not null,
+  expected_cash  integer not null,
+  counted_cash   integer not null,
+  diff           integer generated always as (counted_cash - expected_cash) stored,
+  note           text not null default ''
+);
+create index on shifts (tenant_id, closed_at desc);
+
 -- ---------- Helper untuk RLS ----------
 create or replace function current_tenant_id() returns uuid
 language sql stable security definer set search_path = public as $$
@@ -185,6 +221,8 @@ alter table checkout_sessions  enable row level security;
 alter table orders             enable row level security;
 alter table order_items        enable row level security;
 alter table order_events       enable row level security;
+alter table order_prints       enable row level security;
+alter table shifts             enable row level security;
 
 -- Staff membaca data tenant sendiri
 create policy staff_read_tenant   on tenants     for select using (id = current_tenant_id());
@@ -213,6 +251,12 @@ create policy staff_insert_items  on order_items for insert with check (exists (
 
 create policy staff_read_events   on order_events for select using (tenant_id = current_tenant_id());
 -- order_events tidak punya policy update/delete: append-only untuk semua user
+
+create policy staff_read_prints   on order_prints for select using (tenant_id = current_tenant_id());
+create policy staff_insert_prints on order_prints for insert with check (tenant_id = current_tenant_id());
+create policy staff_read_shifts   on shifts       for select using (tenant_id = current_tenant_id());
+create policy staff_insert_shifts on shifts       for insert with check (tenant_id = current_tenant_id());
+-- order_prints & shifts juga append-only
 
 -- Pelanggan (anon) TIDAK mengakses tabel langsung. Endpoint /public/* berjalan dengan service role,
 -- memvalidasi slug + meja, menghitung harga, dan mengembalikan hanya kolom aman.

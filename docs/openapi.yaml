@@ -284,6 +284,43 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
         "409": { $ref: "#/components/responses/Conflict" }
 
+  /orders/{id}/prints:
+    post:
+      tags: [Orders]
+      summary: Catat cetak struk (append-only; cetak ke-2 dst = salinan)
+      description: Dipanggil setiap kali kasir/owner mencetak struk. Nama pencetak diambil dari token, bukan dari body.
+      parameters: [{ $ref: "#/components/parameters/OrderId" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+
+  /shifts:
+    get:
+      tags: [Shifts]
+      summary: Riwayat tutup kasir (owner melihat semua, kasir hanya miliknya)
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Shift" } } } } }
+    post:
+      tags: [Shifts]
+      summary: Tutup shift kasir
+      description: Server menghitung ulang angka penjualan dari orders milik kasir sejak `openedAt`; klien hanya mengirim modal awal, uang dihitung, dan catatan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [openedAt, openingCash, countedCash]
+              properties:
+                openedAt: { type: string, format: date-time }
+                openingCash: { type: integer, example: 200000 }
+                countedCash: { type: integer, example: 845000 }
+                note: { type: string }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Shift" } } } }
+
   /categories:
     get:
       tags: [Menu]
@@ -725,8 +762,38 @@ components:
         status: { $ref: "#/components/schemas/OrderStatus" }
         voidReason: { type: string }
         handledBy: { type: string, description: Nama kasir terakhir yang memproses }
+        prints:
+          type: array
+          description: Log cetak struk; elemen pertama = asli, sisanya salinan
+          items:
+            type: object
+            properties:
+              at: { type: string, format: date-time }
+              by: { type: string }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+
+    Shift:
+      type: object
+      properties:
+        id: { type: string, example: SH-MB3K9Z-RA }
+        by: { type: string, description: Nama kasir }
+        openedAt: { type: string, format: date-time }
+        closedAt: { type: string, format: date-time }
+        orderCount: { type: integer }
+        cashCount: { type: integer }
+        cashTotal: { type: integer }
+        qrisCount: { type: integer }
+        qrisTotal: { type: integer }
+        voidCount: { type: integer }
+        voidTotal: { type: integer }
+        printCount: { type: integer }
+        reprintCount: { type: integer }
+        openingCash: { type: integer }
+        expectedCash: { type: integer, description: openingCash + cashTotal }
+        countedCash: { type: integer }
+        diff: { type: integer, description: countedCash - expectedCash (negatif = kurang) }
+        note: { type: string }
 
     Brand:
       type: object

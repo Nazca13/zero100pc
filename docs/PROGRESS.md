@@ -86,6 +86,15 @@ Playwright (Chrome): 15/15 alur utama + 4/4 lintas perangkat (mode demo) + 9/9 m
 - `docs/PANDUAN_DEMO.md`: panduan mencoba demo untuk client (pelanggan, kasir, owner).
 - **Verifikasi**: e2e Playwright: pilih REG-05 → tambah menu → bayar → kasir terima → HP pelanggan "Dimasak", tanpa error konsol.
 
+## Struk tercatat + tutup kasir (2026-12-12)
+- Setiap cetak struk dicatat di order (`prints: [{at, by}]`, aksi `logPrint`). Cetak ke-2 dst diberi tanda **SALINAN KE-n** di kertas; modal struk menampilkan riwayat cetak.
+- Admin › Ringkasan: kolom **Struk** (1× / n× ulang), klik nomor order → struk + riwayat cetak (bisa cetak ulang, tercatat atas nama owner), panel **Audit cetak ulang struk** dan **Riwayat tutup kasir**.
+- Kasir › **Tutup shift**: rekap order/tunai/QRIS/void/cetak ulang sejak shift terakhir, input modal awal + uang dihitung → selisih, simpan (`closeShift`) dan cetak rekap thermal. Logika di `src/lib/shift.js`.
+- Export Excel: kolom Struk Dicetak & Cetak Ulang Oleh, sheet **Tutup Kasir**. Data demo berisi riwayat cetak & shift contoh; data lama di browser dimigrasi tanpa mereset tema.
+- API: `POST /orders/{id}/prints`, `GET/POST /shifts` (openapi + tabel `order_prints`, `shifts` di schema.sql).
+- `docs/Panduan-Demo-ZERO100.pdf`: panduan client versi PDF.
+- **Verifikasi**: e2e Playwright: order tunai → cetak → cetak ulang (SALINAN) → tutup shift (selisih) → admin melihat kolom struk, audit cetak ulang, riwayat tutup kasir, export xlsx berisi sheet Tutup Kasir; tanpa error konsol.
+
 ## Batasan yang diketahui (demo)
 - Data tersimpan di browser + memori server dev; restart server = relay kosong (browser tetap punya datanya).
 - Relay tidak cocok untuk serverless multi-instance → diganti backend nyata.

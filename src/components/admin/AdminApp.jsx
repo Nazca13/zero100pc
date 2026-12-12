@@ -93,7 +93,7 @@ function Shell({ user }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
-            {tab === "overview" && <Overview />}
+            {tab === "overview" && <Overview user={user} />}
             {tab === "brand" && <Appearance />}
             {tab === "payment" && <Payment />}
             {tab === "tables" && <TablesQR />}

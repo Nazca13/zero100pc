@@ -5,7 +5,8 @@ import { ZONES } from "@/data/mockData";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 
 // Monochrome paper preview; globals.css prints only `.thermal-receipt` via window.print().
-export default function ThermalReceipt({ order, width = 58 }) {
+// printNo > 1 marks the paper as a copy so a reprint can't pass as a second original.
+export default function ThermalReceipt({ order, width = 58, printNo = 1 }) {
   const { brand, settings } = usePosDemo();
   const zone = ZONES.find((z) => z.id === order.zone);
   const rule = <div style={{ borderTop: "1px dashed #000", margin: "5px 0" }} />;
@@ -21,6 +22,11 @@ export default function ThermalReceipt({ order, width = 58 }) {
           <div key={i}>{l}</div>
         ))}
       </div>
+      {printNo > 1 && (
+        <div style={{ textAlign: "center", fontWeight: 700, border: "1px solid #000", margin: "6px 0 2px", padding: "2px 0" }}>
+          SALINAN KE-{printNo - 1}
+        </div>
+      )}
       {rule}
       <div>No    : {order.id}</div>
       <div>Waktu : {formatDateTime(order.createdAt)}</div>

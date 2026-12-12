@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BellRing, ChefHat, CircleDollarSign, Clock3, Eye, LogOut, PackageX, Plus, Printer, ShieldCheck, Truck, Volume2, VolumeX, Wallet,
+  BellRing, ChefHat, CircleDollarSign, ClipboardCheck, Clock3, Eye, LogOut, PackageX, Plus, Printer, ShieldCheck, Truck, Volume2, VolumeX, Wallet,
 } from "lucide-react";
 import RoleGate from "@/components/ui/RoleGate";
 import BrandMark from "@/components/ui/BrandMark";
@@ -19,6 +19,7 @@ import RejectModal from "./RejectModal";
 import ReceiptModal from "./ReceiptModal";
 import ManualOrderModal from "./ManualOrderModal";
 import StockDrawer from "./StockDrawer";
+import ShiftModal from "./ShiftModal";
 import styles from "./kasir.module.css";
 
 const SPRING = { type: "spring", stiffness: 420, damping: 32 };
@@ -47,6 +48,7 @@ function Board({ user }) {
   const [receipt, setReceipt] = useState(null);
   const [manualOpen, setManualOpen] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
+  const [shiftOpen, setShiftOpen] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 20000);
@@ -167,6 +169,9 @@ function Board({ user }) {
             <PackageX size={16} strokeWidth={2} aria-hidden="true" /> <span className={styles.lbl}>Kelola stok</span>
             {soldOut > 0 && <span className="tag tag-danger">{soldOut}</span>}
           </button>
+          <button type="button" className={`btn btn-ghost btn-sm ${styles.stockBtn}`} onClick={() => setShiftOpen(true)} aria-label="Tutup shift">
+            <ClipboardCheck size={16} strokeWidth={2} aria-hidden="true" /> <span className={styles.lbl}>Tutup shift</span>
+          </button>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => setManualOpen(true)} aria-label="Order Manual (Tunai)">
             <Plus size={16} strokeWidth={2.5} aria-hidden="true" /> <span className={styles.lbl}>Order tunai</span>
           </button>
@@ -285,9 +290,10 @@ function Board({ user }) {
 
       <PaymentModal key={payOrder?.id || "none"} order={payOrder} onClose={() => setPayId(null)} onAccept={accept} onReject={setRejectOrder} />
       <RejectModal key={`r-${rejectOrder?.id || "none"}`} order={rejectOrder} onClose={() => setRejectOrder(null)} onConfirm={reject} />
-      <ReceiptModal key={`p-${receipt?.order.id || "none"}`} order={receipt?.order || null} autoPrint={receipt?.auto} defaultWidth={settings.defaultPaper} onClose={() => setReceipt(null)} />
+      <ReceiptModal key={`p-${receipt?.order.id || "none"}`} order={receipt?.order || null} autoPrint={receipt?.auto} defaultWidth={settings.defaultPaper} actor={user.name} onClose={() => setReceipt(null)} />
       <ManualOrderModal open={manualOpen} onClose={() => setManualOpen(false)} onSubmit={manual} />
       <StockDrawer open={stockOpen} onClose={() => setStockOpen(false)} />
+      <ShiftModal open={shiftOpen} onClose={() => setShiftOpen(false)} user={user} />
     </div>
   );
 }

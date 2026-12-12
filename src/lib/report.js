@@ -97,6 +97,8 @@ function txRows(orders) {
     Total: o.total,
     Item: itemsText(o),
     "Alasan Void": o.voidReason || "",
+    "Struk Dicetak": o.prints?.length || 0,
+    "Cetak Ulang Oleh": (o.prints || []).slice(1).map((p) => `${p.by} (${formatDateTime(p.at)})`).join("; "),
   }));
 }
 
@@ -111,7 +113,7 @@ function triggerDownload(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-export async function exportXlsx({ orders, from, to, brandName }) {
+export async function exportXlsx({ orders, from, to, brandName, shifts = [] }) {
   const XLSX = await import("xlsx");
   const s = summarize(orders);
   const wb = XLSX.utils.book_new();
@@ -132,13 +134,29 @@ export async function exportXlsx({ orders, from, to, brandName }) {
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), "Ringkasan");
   const tx = XLSX.utils.json_to_sheet(txRows(orders));
-  tx["!cols"] = [12, 18, 12, 14, 14, 12, 12, 12, 10, 12, 60, 36].map((wch) => ({ wch }));
+  tx["!cols"] = [12, 18, 12, 14, 14, 12, 12, 12, 10, 12, 60, 36, 12, 40].map((wch) => ({ wch }));
   XLSX.utils.book_append_sheet(wb, tx, "Transaksi");
   XLSX.utils.book_append_sheet(
     wb,
     XLSX.utils.json_to_sheet(txRows(orders.filter((o) => o.status === ORDER_STATUS.CANCELLED)).map(({ "No. Order": a, Waktu, "Meja/Ruangan": c, Kasir, Total, "Alasan Void": r }) => ({ "No. Order": a, Waktu, "Meja/Ruangan": c, Kasir, Total, Alasan: r }))),
     "Audit Void"
   );
+  const shiftRows = shifts.map((sh) => ({
+    Ditutup: formatDateTime(sh.closedAt),
+    Kasir: sh.by,
+    Dibuka: formatDateTime(sh.openedAt),
+    "Order Sukses": sh.orderCount,
+    "Tunai (Rp)": sh.cashTotal,
+    "QRIS (Rp)": sh.qrisTotal,
+    Void: sh.voidCount,
+    "Cetak Ulang": sh.reprintCount,
+    "Modal Awal": sh.openingCash,
+    "Tunai Seharusnya": sh.expectedCash,
+    "Tunai Dihitung": sh.countedCash,
+    Selisih: sh.diff,
+    Catatan: sh.note || "",
+  }));
+  XLSX.utils.book_append_sheet(wb, shiftRows.length ? XLSX.utils.json_to_sheet(shiftRows) : XLSX.utils.aoa_to_sheet([["Belum ada shift yang ditutup"]]), "Tutup Kasir");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(bestSellers(orders, 50).map((b) => ({ Menu: b.name, Terjual: b.qty, Pendapatan: b.revenue }))), "Menu Terlaris");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(perDay(orders, from, to).map((d) => ({ Tanggal: d.key, Transaksi: d.count, Omzet: d.total }))), "Per Hari");
   XLSX.writeFile(wb, `laporan-${dateInputValue(from)}_${dateInputValue(to)}.xlsx`);

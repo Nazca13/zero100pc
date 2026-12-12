@@ -1,4 +1,4 @@
-# Panduan Mencoba Demo — ZERO100 Self-Order
+by# Panduan Mencoba Demo — ZERO100 Self-Order
 
 Pelanggan memesan makanan dari HP tanpa harus berdiri dari PC: **pilih nomor PC → pilih menu → bayar QRIS → makanan diantar**. Kasir menerima notifikasi secara langsung, dan Owner memantau semuanya dari dasbor.
 
@@ -51,7 +51,8 @@ Fitur kasir lain yang bisa dicoba:
 - **Tolak** pesanan dengan alasan (pelanggan langsung melihat alasannya).
 - **Order tunai** untuk pelanggan yang memesan langsung di kasir.
 - **Kelola stok** untuk menandai menu yang habis. Menu tersebut langsung tidak bisa dipesan di HP pelanggan.
-- **Cetak struk** ukuran 58 mm / 80 mm untuk printer thermal.
+- **Cetak struk** ukuran 58 mm / 80 mm untuk printer thermal. Setiap cetak tercatat (waktu & nama kasir). Cetak ulang otomatis diberi tanda **SALINAN** supaya tidak bisa dipakai klaim dua kali.
+- **Tutup shift** di akhir jaga: sistem menghitung tunai, QRIS, void, dan jumlah cetak ulang. Kasir memasukkan uang yang ada di laci, lalu sistem menunjukkan **selisih**-nya. Rekap bisa dicetak dan langsung terkirim ke Owner.
 
 ## Skenario 3 — Owner mengatur bisnis (di laptop)
 
@@ -59,7 +60,7 @@ Keluar dari akun kasir → **Owner** di bagian *Masuk cepat untuk demo*.
 
 | Menu | Yang bisa dicoba |
 |---|---|
-| **Ringkasan & Laporan** | Omzet, jam ramai, menu terlaris, riwayat transaksi. **Export Excel / CSV**. |
+| **Ringkasan & Laporan** | Omzet, jam ramai, menu terlaris, riwayat transaksi. **Klik nomor order** untuk melihat struknya dan berapa kali dicetak. Ada juga **Riwayat tutup kasir** (selisih uang laci per kasir) dan **Audit cetak ulang struk**. **Export Excel / CSV** (termasuk sheet Tutup Kasir). |
 | **Tampilan & Brand** | Ganti logo, warna, preset tema (terang/gelap), dan label. Semua halaman langsung ikut berubah. |
 | **Pembayaran QRIS** | Masukkan QRIS statis outlet. Sistem otomatis membuatnya dinamis dengan nominal per pesanan. |
 | **Meja & QR Sticker** | Tambah atau hapus nomor PC dan cetak stiker QR untuk ditempel di setiap meja. |

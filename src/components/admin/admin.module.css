@@ -244,3 +244,9 @@
   .setRow { flex-wrap: wrap; }
   .setControl :global(.select) { width: 120px; }
 }
+
+/* Clickable transaction rows open the receipt */
+.rowLink { cursor: pointer; }
+.rowLink:hover td { background: var(--bg-elevated); }
+.linkBtn { font: inherit; white-space: nowrap; color: var(--brand-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.muted { color: var(--text-muted); }

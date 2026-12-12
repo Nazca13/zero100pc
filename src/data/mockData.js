@@ -202,6 +202,13 @@ export function generateHistory(now, menu, tables) {
       handledBy: who,
       createdAt: iso,
       updatedAt: new Date(ts + 12 * 60000).toISOString(),
+      // Print log: accepted orders print once; a few get a reprint (shows up in the owner's reprint audit).
+      prints: voided
+        ? []
+        : [
+            { at: new Date(ts + 60000).toISOString(), by: who },
+            ...(idx % 19 === 7 ? [{ at: new Date(ts + 35 * 60000).toISOString(), by: kasir[(idx + 1) % kasir.length].name }] : []),
+          ],
     });
   });
   return orders.reverse();

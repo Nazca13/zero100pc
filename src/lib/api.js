@@ -118,6 +118,10 @@ export const api = {
   manualOrder: (cart) => request("POST", "/orders/manual", cart),
   setOrderStatus: (id, status) => request("PATCH", `/orders/${enc(id)}/status`, { status }),
   voidOrder: (id, reason) => request("POST", `/orders/${enc(id)}/void`, { reason }),
+  logPrint: (id) => request("POST", `/orders/${enc(id)}/prints`),
+
+  shifts: (params = {}) => request("GET", `/shifts?${new URLSearchParams(params)}`),
+  closeShift: (shift) => request("POST", "/shifts", shift),
 
   restoreBackup: (data) => request("POST", "/backup/restore", data),
 };

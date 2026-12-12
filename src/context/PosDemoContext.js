@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { applyBrandTheme } from "@/lib/brandTheme";
 import { computeTotals } from "@/lib/pricing";
+import { seedShifts } from "@/lib/shift";
 import { api, diffOrderEvents, isApiMode, toCartInput, uploadIfDataUrl } from "@/lib/api";
 import { readSessionRaw } from "@/lib/demoSupabase";
 import {
@@ -33,6 +34,7 @@ function baseState() {
     users: SEED_USERS,
     settings: SEED_SETTINGS,
     orders: [],
+    shifts: [],
   };
 }
 
@@ -44,7 +46,7 @@ function orderIdFromSeq(seq, prefix = "Z100") {
 function seeded(now) {
   const state = { ...baseState(), rev: now };
   const orders = generateHistory(now, state.menu, state.tables);
-  return { ...state, orders, orderSeq: orders.length };
+  return { ...state, orders, orderSeq: orders.length, shifts: seedShifts(orders, now) };
 }
 
 function readStored() {
@@ -96,13 +98,14 @@ async function loadFromApi() {
   const empty = { ...baseState(), menu: [], tables: [], users: [], categories: [], orders: [], rev: Date.now() };
   if (hasStaffToken()) {
     const from = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
-    const [tenant, tables, categories, menu, orders, users] = await Promise.all([
+    const [tenant, tables, categories, menu, orders, users, shifts] = await Promise.all([
       api.tenant(),
       api.tables(),
       api.categories(),
       api.publicMenu(TENANT_SLUG),
       api.orders({ from, limit: 500 }),
       api.users().catch(() => []), // kasir gets 403 here; only owners manage accounts
+      api.shifts({ from }).catch(() => []),
     ]);
     return {
       ...empty,
@@ -113,6 +116,7 @@ async function loadFromApi() {
       menu: menu.menu,
       orders: orders.items,
       users,
+      shifts,
     };
   }
   const [tenant, tables, menu, orders] = await Promise.all([
@@ -188,6 +192,15 @@ export function PosDemoProvider({ children }) {
     }
     // Older saves predate newer brand fields; fill them from defaults.
     initial = { ...initial, settings: { ...SEED_SETTINGS, ...initial.settings }, brand: { ...SEED_BRAND, ...initial.brand, labels: { ...SEED_BRAND.labels, ...initial.brand?.labels } } };
+    // Saves from before print logging: accepted orders were printed once when the kasir took them.
+    if (initial.orders.some((o) => !o.prints)) {
+      initial.orders = initial.orders.map((o) => {
+        if (o.prints) return o;
+        const printed = o.status !== ORDER_STATUS.PENDING && o.status !== ORDER_STATUS.CANCELLED;
+        return { ...o, prints: printed ? [{ at: new Date(new Date(o.createdAt).getTime() + 60000).toISOString(), by: o.handledBy || "-" }] : [] };
+      });
+    }
+    initial.shifts = initial.shifts || seedShifts(initial.orders);
     if (initial.brand.themeVersion !== SEED_BRAND.themeVersion) {
       // New default look ships: adopt it once, keep the tenant's name, logo and color (empty logo gets the default).
       const { mode, palette, radius, font, themeVersion } = SEED_BRAND;
@@ -546,6 +559,7 @@ export function PosDemoProvider({ children }) {
           status: method === "CASH" ? ORDER_STATUS.PREPARING : ORDER_STATUS.PENDING,
           voidReason: "",
           handledBy,
+          prints: [],
           createdAt: nowIso,
           updatedAt: nowIso,
         };
@@ -585,6 +599,18 @@ export function PosDemoProvider({ children }) {
           { name: "order:status", orderId: id, status: ORDER_STATUS.CANCELLED }
         );
         fire(() => api.voidOrder(id, reason || "Dibatalkan kasir"));
+      },
+
+      // Every receipt print (first or reprint) is logged on the order for the owner's audit.
+      logPrint(id, by) {
+        const entry = { at: new Date().toISOString(), by: by || "-" };
+        commit((s) => ({ ...s, orders: s.orders.map((o) => (o.id === id ? { ...o, prints: [...(o.prints || []), entry] } : o)) }));
+        fire(() => api.logPrint(id));
+      },
+      // Kasir closes a shift: the recap (expected vs counted cash) is kept for the owner.
+      closeShift(record) {
+        commit((s) => ({ ...s, shifts: [record, ...(s.shifts || [])] }), { name: "shift:closed", shiftId: record.id });
+        fire(() => api.closeShift(record));
       },
 
       resetDemo() {

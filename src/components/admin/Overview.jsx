@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Banknote, CircleDollarSign, Download, FileSpreadsheet, FileText, Flame, QrCode, Search, ShieldAlert, TrendingUp } from "lucide-react";
+import { Banknote, CircleDollarSign, ClipboardCheck, Download, FileSpreadsheet, FileText, Flame, Printer, QrCode, Search, ShieldAlert, TrendingUp } from "lucide-react";
 import { usePosDemo } from "@/context/PosDemoContext";
 import { ORDER_STATUS, ZONES } from "@/data/mockData";
 import { bestSellers, dateInputValue, exportCsv, exportXlsx, inRange, perDay, perHour, startOfDay, summarize } from "@/lib/report";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { useToast } from "@/components/ui/Toast";
+import ReceiptModal from "@/components/kasir/ReceiptModal";
 import styles from "./admin.module.css";
 
 const PRESETS = [
@@ -24,8 +25,9 @@ const STATUS_TAG = {
   [ORDER_STATUS.CANCELLED]: ["tag-danger", "Dibatalkan"],
 };
 
-export default function Overview() {
-  const { orders, brand } = usePosDemo();
+export default function Overview({ user }) {
+  const { orders, brand, shifts = [], settings } = usePosDemo();
+  const [receiptId, setReceiptId] = useState(null);
   const toast = useToast();
   const [preset, setPreset] = useState("7d");
   const [custom, setCustom] = useState(() => ({ from: dateInputValue(Date.now() - 6 * 86400000), to: dateInputValue(Date.now()) }));
@@ -53,6 +55,12 @@ export default function Overview() {
   const hours = useMemo(() => perHour(ranged), [ranged]);
   const best = useMemo(() => bestSellers(ranged, 6), [ranged]);
   const voids = ranged.filter((o) => o.status === ORDER_STATUS.CANCELLED);
+  const reprints = ranged.filter((o) => (o.prints?.length || 0) > 1).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const rangedShifts = shifts.filter((sh) => {
+    const t = new Date(sh.closedAt);
+    return t >= from && t < new Date(to.getTime() + 86400000);
+  });
+  const receiptOrder = orders.find((o) => o.id === receiptId) || null;
 
   const rows = ranged.filter(
     (o) =>
@@ -71,7 +79,7 @@ export default function Overview() {
     setBusy(kind);
     try {
       const sorted = [...ranged].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-      if (kind === "xlsx") await exportXlsx({ orders: sorted, from, to, brandName: brand.name });
+      if (kind === "xlsx") await exportXlsx({ orders: sorted, from, to, brandName: brand.name, shifts: rangedShifts });
       else await exportCsv({ orders: sorted, from, to });
       toast(kind === "xlsx" ? "Laporan Excel diunduh" : "File CSV diunduh", "success");
     } catch {
@@ -207,13 +215,18 @@ export default function Overview() {
                 <th>Metode</th>
                 <th>Kasir</th>
                 <th>Status</th>
+                <th>Struk</th>
                 <th className="num">Total</th>
               </tr>
             </thead>
             <tbody>
               {rows.slice(0, limit).map((o) => (
-                <tr key={o.id}>
-                  <td className="mono">{o.id}</td>
+                <tr key={o.id} className={styles.rowLink} onClick={() => setReceiptId(o.id)}>
+                  <td className="mono">
+                    <button type="button" className={styles.linkBtn} onClick={(e) => { e.stopPropagation(); setReceiptId(o.id); }} aria-label={`Lihat struk ${o.id}`}>
+                      {o.id}
+                    </button>
+                  </td>
                   <td>{formatDateTime(o.createdAt)}</td>
                   <td>
                     <span className="code-badge">{o.tableCode}</span>
@@ -223,6 +236,9 @@ export default function Overview() {
                   <td>{o.handledBy || "-"}</td>
                   <td>
                     <span className={`tag ${STATUS_TAG[o.status]?.[0] || "tag-muted"}`}>{STATUS_TAG[o.status]?.[1] || o.status}</span>
+                  </td>
+                  <td>
+                    <PrintBadge n={o.prints?.length || 0} />
                   </td>
                   <td className="num">{formatRupiah(o.total)}</td>
                 </tr>
@@ -275,10 +291,114 @@ export default function Overview() {
           {!voids.length && <div className="empty">Tidak ada pembatalan. Operasional bersih.</div>}
         </div>
       </section>
+      <section className={`${styles.panel} card`}>
+        <header>
+          <h2>
+            <ClipboardCheck size={16} aria-hidden="true" /> Riwayat tutup kasir
+          </h2>
+          <span className={`tag ${rangedShifts.some((sh) => sh.diff !== 0) ? "tag-warning" : "tag-muted"}`}>
+            {rangedShifts.length} shift • {rangedShifts.filter((sh) => sh.diff !== 0).length} selisih
+          </span>
+        </header>
+        <div className={styles.tableScroll}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Ditutup</th>
+                <th>Kasir</th>
+                <th>Order</th>
+                <th className="num">QRIS</th>
+                <th className="num">Tunai seharusnya</th>
+                <th className="num">Tunai dihitung</th>
+                <th className="num">Selisih</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rangedShifts.slice(0, 30).map((sh) => (
+                <tr key={sh.id}>
+                  <td>{formatDateTime(sh.closedAt)}</td>
+                  <td>{sh.by}</td>
+                  <td>
+                    {sh.orderCount}
+                    {sh.voidCount > 0 && <small className={styles.muted}> • {sh.voidCount} void</small>}
+                  </td>
+                  <td className="num">{formatRupiah(sh.qrisTotal)}</td>
+                  <td className="num">{formatRupiah(sh.expectedCash)}</td>
+                  <td className="num">{formatRupiah(sh.countedCash)}</td>
+                  <td className="num">
+                    <span className={`tag ${sh.diff < 0 ? "tag-danger" : sh.diff > 0 ? "tag-warning" : "tag-success"}`}>
+                      {sh.diff === 0 ? "Pas" : `${sh.diff > 0 ? "+" : "−"}${formatRupiah(Math.abs(sh.diff))}`}
+                    </span>
+                  </td>
+                  <td>{sh.note || "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!rangedShifts.length && <div className="empty">Belum ada shift yang ditutup pada rentang ini.</div>}
+        </div>
+      </section>
+
+      <section className={`${styles.panel} card`}>
+        <header>
+          <h2>
+            <Printer size={16} aria-hidden="true" /> Audit cetak ulang struk
+          </h2>
+          <span className={`tag ${reprints.length ? "tag-warning" : "tag-muted"}`}>{reprints.length} order</span>
+        </header>
+        <div className={styles.tableScroll}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Meja</th>
+                <th>Cetak asli</th>
+                <th>Cetak ulang</th>
+                <th className="num">Nilai</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reprints.slice(0, 20).map((o) => (
+                <tr key={o.id} className={styles.rowLink} onClick={() => setReceiptId(o.id)}>
+                  <td className="mono">{o.id}</td>
+                  <td>
+                    <span className="code-badge">{o.tableCode}</span>
+                  </td>
+                  <td>
+                    {formatDateTime(o.prints[0].at)} • {o.prints[0].by}
+                  </td>
+                  <td>
+                    {o.prints.slice(1).map((p, i) => (
+                      <div key={i}>
+                        {formatDateTime(p.at)} • {p.by}
+                      </div>
+                    ))}
+                  </td>
+                  <td className="num">{formatRupiah(o.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!reprints.length && <div className="empty">Tidak ada struk yang dicetak ulang.</div>}
+        </div>
+      </section>
+
+      <ReceiptModal key={receiptId || "none"} order={receiptOrder} defaultWidth={settings.defaultPaper} actor={user?.name} onClose={() => setReceiptId(null)} />
+
       <p className={styles.zonesNote}>
         Zona aktif: {ZONES.map((z) => z.label).join(" • ")}. Omzet bersih = transaksi sukses; omzet kotor = sukses + nilai void.
       </p>
     </div>
+  );
+}
+
+function PrintBadge({ n }) {
+  if (!n) return <span className="tag tag-muted">Belum</span>;
+  return (
+    <span className={`tag ${n > 1 ? "tag-warning" : "tag-success"}`} style={{ whiteSpace: "nowrap" }} title={n > 1 ? `Dicetak ${n}× (${n - 1} salinan)` : "Dicetak 1×"}>
+      {n > 1 ? `${n}× ulang` : "1×"}
+    </span>
   );
 }
 
