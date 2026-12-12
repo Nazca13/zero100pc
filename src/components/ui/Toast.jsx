@@ -13,8 +13,9 @@ export function ToastProvider({ children }) {
   const [items, setItems] = useState([]);
   const push = useCallback((message, tone = "success") => {
     const id = ++seq;
-    setItems((cur) => [...cur.slice(-3), { id, message, tone }]);
-    setTimeout(() => setItems((cur) => cur.filter((t) => t.id !== id)), 3600);
+    // A new toast replaces older ones so rapid adds don't pile up over the header; errors stick around.
+    setItems((cur) => [...cur.filter((t) => t.tone === "error").slice(-1), { id, message, tone }]);
+    setTimeout(() => setItems((cur) => cur.filter((t) => t.id !== id)), tone === "error" ? 4200 : 2400);
   }, []);
   const value = useMemo(() => push, [push]);
   // Server rejections (API mode) surface here, whichever screen triggered them.
@@ -33,9 +34,9 @@ export function ToastProvider({ children }) {
                 key={t.id}
                 layout
                 className={`${styles.toast} ${styles["tone_" + t.tone]}`}
-                initial={{ opacity: 0, y: 18, scale: 0.96 }}
+                initial={{ opacity: 0, y: -18, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                exit={{ opacity: 0, y: -8, scale: 0.96 }}
                 transition={{ type: "spring", stiffness: 420, damping: 32 }}
               >
                 <I size={18} strokeWidth={2} aria-hidden="true" />
