@@ -73,6 +73,12 @@ Playwright (Chrome): 15/15 alur utama + 4/4 lintas perangkat (mode demo) + 9/9 m
 - Folder alat development (`.agents/`, `.claude/`, `.playwright/`, `inspiration-asset/`, `skills-lock.json`) di-ignore.
 - **Verifikasi**: lint bersih, `next build` sukses, smoke test build produksi (semua halaman 390 px tanpa scroll horizontal, login Owner, ekspor Excel) tanpa error konsol.
 
+## Logo ZERO100 untuk presentasi (2026-12-12)
+- Sumber `public/logo/a33b7921….png` dipotong → `public/logo/zero100-wordmark.png` (logo brand default) dan `zero100-mark.png` (ikon). Favicon `src/app/icon.png` + `apple-icon.png` dibuat dari ikon.
+- `BrandMark` mengenali logo memanjang (rasio ≥ 1,8) → tampil utuh menggantikan teks nama; logo persegi tetap di kotak. Splash memakai logo brand, struk membatasi lebar logo.
+- `themeVersion` 3: data lama di browser yang belum punya logo otomatis memakai logo default.
+- **Verifikasi**: screenshot HP & desktop (beranda, menu, login, admin, kasir) tanpa error konsol.
+
 ## Batasan yang diketahui (demo)
 - Data tersimpan di browser + memori server dev; restart server = relay kosong (browser tetap punya datanya).
 - Relay tidak cocok untuk serverless multi-instance → diganti backend nyata.

@@ -14,7 +14,7 @@ export default function ThermalReceipt({ order, width = 58 }) {
       <div style={{ textAlign: "center" }}>
         {settings.receiptShowLogo && brand.logoUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={brand.logoUrl} alt="" style={{ height: 36, margin: "0 auto 4px", filter: "grayscale(1) contrast(1.4)" }} />
+          <img src={brand.logoUrl} alt="" style={{ display: "block", maxHeight: 36, maxWidth: "80%", margin: "0 auto 4px", filter: "grayscale(1) contrast(1.4)" }} />
         )}
         <div style={{ fontWeight: 700, fontSize: "1.15em", letterSpacing: "0.02em" }}>{brand.name}</div>
         {(settings.receiptShowAddress ? brand.address || "" : "").split("\n").filter(Boolean).map((l, i) => (

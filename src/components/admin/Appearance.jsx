@@ -83,7 +83,7 @@ export default function Appearance() {
             <div className={styles.logoBlock}>
               <BrandMark size={64} showName={false} />
               <div className={styles.logoDrop}>
-                <Dropzone compact title="Tarik logo ke sini atau klik" hint="PNG, JPG, atau SVG. Disarankan persegi." onFile={onLogo} />
+                <Dropzone compact title="Tarik logo ke sini atau klik" hint="PNG, JPG, atau SVG. Logo persegi atau memanjang (wordmark)." onFile={onLogo} />
                 {brand.logoUrl && (
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => updateBrand({ logoUrl: "" })}>
                     <Trash2 size={14} aria-hidden="true" /> Hapus logo

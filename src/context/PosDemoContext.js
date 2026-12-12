@@ -189,9 +189,9 @@ export function PosDemoProvider({ children }) {
     // Older saves predate newer brand fields; fill them from defaults.
     initial = { ...initial, settings: { ...SEED_SETTINGS, ...initial.settings }, brand: { ...SEED_BRAND, ...initial.brand, labels: { ...SEED_BRAND.labels, ...initial.brand?.labels } } };
     if (initial.brand.themeVersion !== SEED_BRAND.themeVersion) {
-      // New default look ships: adopt it once, keep the tenant's name, logo and color.
+      // New default look ships: adopt it once, keep the tenant's name, logo and color (empty logo gets the default).
       const { mode, palette, radius, font, themeVersion } = SEED_BRAND;
-      initial.brand = { ...initial.brand, mode, palette, radius, font, themeVersion };
+      initial.brand = { ...initial.brand, mode, palette, radius, font, themeVersion, logoUrl: initial.brand.logoUrl || SEED_BRAND.logoUrl };
       initial.menu = initial.menu.map((m) => {
         const seed = SEED_MENU.find((x) => x.id === m.id);
         return seed && !m.image ? { ...m, image: seed.image, name: seed.name, desc: seed.desc } : m;

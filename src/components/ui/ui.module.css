@@ -4,6 +4,8 @@
 .logo img { width: 100%; height: 100%; object-fit: cover; }
 .brandText { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .brandName { font-weight: 800; letter-spacing: -0.02em; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wordmark { display: block; width: auto; max-width: min(240px, 52vw); object-fit: contain; object-position: left center; }
+.brandText:has(.wordmark) { gap: 3px; }
 .brandSub { color: var(--text-secondary); font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Food art */
@@ -44,6 +46,7 @@
 .splash h1 { display: flex; font-size: clamp(2.4rem, 9vw, 4rem); font-weight: 800; letter-spacing: -0.04em; }
 .splash h1 span { display: inline-block; }
 .splash h1 span[data-hi] { color: var(--brand-ink); }
+.splashLogo { width: min(280px, 72vw); height: auto; }
 .splash p { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.78rem; min-height: 1.2em; }
 .bar { width: min(220px, 60vw); height: 2px; background: var(--border-strong); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--brand-primary); }
