@@ -9,11 +9,11 @@ import {
   ChevronLeft,
   Coffee,
   CookingPot,
+  Drumstick,
   LayoutGrid,
   Lock,
   MapPinOff,
   Minus,
-  Moon,
   Plus,
   Popcorn,
   Search,
@@ -37,7 +37,7 @@ import CartLines from "./CartLines";
 import styles from "./order.module.css";
 
 const SPRING = { type: "spring", stiffness: 420, damping: 32 };
-const CAT_ICON = { "Makanan Berat": Utensils, "Mie Pedas": Soup, Snack: Popcorn, Minuman: Coffee, "Paket Begadang": Moon };
+const CAT_ICON = { Noodles: Soup, Rice: Utensils, "Fried Snack": Drumstick, Snack: Popcorn, "Cafe Drink": Coffee };
 
 export default function Storefront({ tableCode }) {
   const { hydrated, tables, menu, categories, orders } = usePosDemo();

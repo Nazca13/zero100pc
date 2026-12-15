@@ -8,6 +8,7 @@ import { api, diffOrderEvents, isApiMode, toCartInput, uploadIfDataUrl } from "@
 import { readSessionRaw } from "@/lib/demoSupabase";
 import {
   CATEGORIES,
+  MENU_VERSION,
   ORDER_STATUS,
   SEED_BRAND,
   SEED_MENU,
@@ -26,6 +27,7 @@ const PosContext = createContext(null);
 function baseState() {
   return {
     rev: 0,
+    menuVersion: MENU_VERSION,
     orderSeq: 0,
     brand: SEED_BRAND,
     tables: SEED_TABLES,
@@ -210,6 +212,13 @@ export function PosDemoProvider({ children }) {
         const seed = SEED_MENU.find((x) => x.id === m.id);
         return seed && !m.image ? { ...m, image: seed.image, name: seed.name, desc: seed.desc } : m;
       });
+    }
+    if (initial.menuVersion !== MENU_VERSION) {
+      // New outlet menu ships: swap menu + categories and rebuild the sample history on it; keep brand, settings, staff, tables.
+      const fresh = seeded(Date.now());
+      const { menuVersion, menu, categories, orders, orderSeq, shifts } = fresh;
+      initial = { ...initial, menuVersion, menu, categories, orders, orderSeq, shifts, rev: Math.max(initial.rev || 0, fresh.rev) };
+      writeStored(initial);
     }
     stateRef.current = initial;
     setState(initial);

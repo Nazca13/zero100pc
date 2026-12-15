@@ -19,8 +19,6 @@ export const ORDER_STATUS_LABEL = {
   CANCELLED: "Dibatalkan",
 };
 
-export const CATEGORIES = ["Makanan Berat", "Mie Pedas", "Snack", "Minuman", "Paket Begadang"];
-
 export const ZONES = [
   { id: "reguler", label: "Reguler PC", prefix: "REG", short: "REGULER" },
   { id: "vip", label: "VIP PC", prefix: "VIP", short: "VIP ZONE" },
@@ -67,49 +65,127 @@ export const THEME_PRESETS = [
   { id: "violet-night", name: "Neon Ungu", primary: "#A3E635", mode: "dark", palette: { dark: { canvas: "#0F0B16", surface: "#18122A", text: "#F5F3FF" } }, radius: "round", font: "grotesk" },
 ];
 
-const level = (price = 0) => ({
-  id: "level",
-  label: "Level Pedas",
-  required: true,
-  options: [1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: `Level ${n}`, price: n === 5 ? price + 2000 : price })),
-});
-const temp = {
-  id: "temp",
-  label: "Suhu",
-  required: true,
-  options: [
-    { id: "es", label: "Es", price: 0 },
-    { id: "panas", label: "Panas", price: 0 },
-  ],
-};
-const sugar = {
-  id: "sugar",
-  label: "Gula",
-  required: true,
-  options: [
-    { id: "normal", label: "Normal", price: 0 },
-    { id: "less", label: "Less Sugar", price: 0 },
-  ],
-};
+// Bump when SEED_MENU changes so saved demo states pick up the new menu.
+export const MENU_VERSION = 2;
 
-export const SEED_MENU = [
-  { id: "m01", name: "Mie Pedas Level 1–5", category: "Mie Pedas", price: 15000, desc: "Mie kenyal, sambal cabai rawit, pangsit goreng. Pilih level nyali kamu.", variants: [level()], image: "/menu/m01.jpg", available: true },
-  { id: "m02", name: "Mie Pedas Ayam Cincang", category: "Mie Pedas", price: 19000, desc: "Mie pedas dengan topping ayam cincang bumbu kecap.", variants: [level()], image: "/menu/m02.jpg", available: true },
-  { id: "m03", name: "Mie Goreng Telur Gaming", category: "Mie Pedas", price: 17000, desc: "Mie goreng wajan, telur ceplok, acar timun.", variants: [level()], image: "/menu/m03.jpg", available: true },
-  { id: "m04", name: "Chicken Katsu Rice Bowl", category: "Makanan Berat", price: 28000, desc: "Ayam katsu crispy, saus teriyaki, nasi hangat, salad.", variants: [], image: "/menu/m04.jpg", available: true },
-  { id: "m05", name: "Nasi Goreng Spesial", category: "Makanan Berat", price: 24000, desc: "Nasi goreng kampung, telur, ayam suwir, kerupuk.", variants: [level()], image: "/menu/m05.jpg", available: true },
-  { id: "m06", name: "Beef Rendang Bowl", category: "Makanan Berat", price: 34000, desc: "Rendang sapi empuk bumbu Padang, nasi hangat, sayur singkong.", variants: [], image: "/menu/m06.jpg", available: true },
-  { id: "m07", name: "Kentang Goreng Keju", category: "Snack", price: 16000, desc: "Shoestring fries dengan taburan keju dan saus sambal.", variants: [], image: "/menu/m07.jpg", available: true },
-  { id: "m08", name: "Sosis Bakar Cheese", category: "Snack", price: 14000, desc: "Sosis bakar isi keju leleh, saus mayo pedas.", variants: [], image: "/menu/m08.jpg", available: true },
-  { id: "m09", name: "Wonton Goreng Mentai", category: "Snack", price: 22000, desc: "Wonton ayam goreng renyah dengan saus mentai.", variants: [], image: "/menu/m09.jpg", available: true },
-  { id: "m10", name: "Kopi Susu Gula Aren", category: "Minuman", price: 18000, desc: "Espresso, susu segar, gula aren asli.", variants: [temp, sugar], image: "/menu/m10.jpg", available: true },
-  { id: "m11", name: "Thai Tea Susu", category: "Minuman", price: 20000, desc: "Teh Thailand pekat dengan susu kental manis dan es.", variants: [temp, sugar], image: "/menu/m11.jpg", available: true },
-  { id: "m12", name: "Es Teh Lemon", category: "Minuman", price: 10000, desc: "Teh seduh dingin dengan perasan lemon segar.", variants: [sugar], image: "/menu/m12.jpg", available: true },
-  { id: "m13", name: "Blue Ocean Soda", category: "Minuman", price: 20000, desc: "Soda blue citrus segar dengan irisan lemon.", variants: [], image: "/menu/m13.jpg", available: true },
-  { id: "m14", name: "Paket Begadang Solo", category: "Paket Begadang", price: 35000, desc: "Mie Pedas + Kentang Goreng + Kopi Susu Gula Aren.", variants: [level()], image: "/menu/m14.jpg", available: true },
-  { id: "m15", name: "Paket Begadang Duo", category: "Paket Begadang", price: 65000, desc: "2 Mie Pedas + Dimsum Mentai + 2 Es Teh Lemon.", variants: [level()], image: "/menu/m15.jpg", available: true },
-  { id: "m16", name: "Paket Squad 5 Orang", category: "Paket Begadang", price: 150000, desc: "5 Mie Pedas + 2 Kentang Goreng + 5 Minuman pilihan barista.", variants: [level()], image: "/menu/m16.jpg", available: false },
+const MENU_TABLE = [
+  ["Noodles", [
+    ["Shin Ramyun", 45000],
+    ["Mie Two Tier Ramen", 49000],
+    ["Three Tier Ramen", 55000],
+    ["Zero100 Ramen", 59000],
+    ["K-My Favorite Ramen", 55000],
+    ["Rabokki", 65000],
+    ["Buldak Ramen", 45000],
+    ["Carbonara Buldak", 45000],
+    ["Sichuan Chapagetti", 49000],
+    ["Chapagetti", 49000],
+    ["Sichuan Chapagetti Cheese Egg", 55000],
+    ["Chapagetti Cheese Egg", 55000],
+    ["Samyang Ramen", 45000],
+    ["Neoguri Ramen", 45000],
+    ["Shin Ramyun Toowoomba", 45000],
+    ["Sausage Kimchi Ramen", 59000],
+    ["Shin Stir-Fried Ramen", 45000],
+    ["Indomie Goreng Single + Telur", 19000],
+    ["Indomie Goreng Rendang Single + Telur", 19000],
+    ["Indomie Goreng Aceh Single + Telur", 19000],
+    ["Indomie Kuah Soto Single + Telur", 19000],
+    ["Indomie Kuah Kari Ayam Spesial Single + Telur", 19000],
+    ["Indomie Kuah Ayam Single + Telur", 19000],
+    ["Indomie Goreng Special Double", 29000],
+    ["Indomie Goreng Rendang Double + Telur", 29000],
+    ["Indomie Goreng Aceh Double + Telur", 29000],
+    ["Indomie Kuah Soto Double + Telur", 29000],
+    ["Indomie Kuah Kari Ayam Spesial Double + Telur", 29000],
+    ["Indomie Kuah Ayam Double + Telur", 29000],
+    ["Add On Egg", 10000],
+  ]],
+  ["Rice", [
+    ["Curry Rice", 65000],
+    ["Curry Rice with Fried Shrimp", 69000],
+    ["Curry Rice with Fried Chicken", 69000],
+    ["Chicken Mayo Rice", 49000],
+    ["Spicy Chicken Mayo Rice", 55000],
+    ["Spam Mayo & Teriyaki Rice", 49000],
+    ["Beef Bulgogi Mayo Rice", 65000],
+    ["Spicy Beef Bulgogi Rice", 65000],
+    ["Cheese Kimchi Fried Rice", 55000],
+    ["K-Spam Kimchi Fried Rice", 59000],
+    ["Sausage Kimchi Fried Rice", 55000],
+    ["Kimchi Fried Rice", 49000],
+  ]],
+  ["Fried Snack", [
+    ["K-Cheese Tteokbokki", 55000],
+    ["Chicken Cheese Tteokbokki", 59000],
+    ["Gyoza Fritter", 29000],
+    ["Seasoned Boneless Chicken", 39000],
+    ["Popcorn Chicken", 35000],
+    ["Spicy Chicken & French Fries", 45000],
+    ["French Fries Cheddar Cheese", 35000],
+    ["Crispy Mac & Cheese Bites", 49000],
+    ["K-Odeng Soup", 45000],
+    ["Fried Shrimp", 45000],
+    ["Zero100 Corndog", 39000],
+    ["Beef Pepperoni Pizza", 39000],
+  ]],
+  ["Snack", [
+    ["Pepero", 29000],
+    ["K-Choco Traditional Mochi (1 pcs)", 9000],
+    ["K-Zec", 39000],
+    ["K-Dream Cake (1 pcs)", 7000],
+    ["K-Shrimp Flavored Spicy", 29000],
+    ["Vegetable Cracker", 20000],
+    ["Pringles Original", 20000],
+    ["Pringles Sour Cream & Onion", 20000],
+    ["Pringles Cheesy Cheese", 20000],
+  ]],
+  ["Cafe Drink", [
+    ["Blue Lemon Ade", 29000],
+    ["Watermelon Ade", 29000],
+    ["Green Grape Ade", 29000],
+    ["Pineapple Ade", 29000],
+    ["Sparkling Blue Lemon Ade", 39000],
+    ["Sparkling Watermelon Ade", 39000],
+    ["Sparkling Green Grape Ade", 39000],
+    ["Sparkling Pineapple Ade", 39000],
+    ["Coca-Cola can 330 ml", 19000],
+    ["Coca-Cola Zero 330 ml", 19000],
+    ["Chilsung Cider", 19000],
+    ["Strawberry Fanta 330 ml", 19000],
+    ["Milkis Original 250 ml", 19000],
+    ["Milkis Grape 250 ml", 19000],
+    ["Peach Drink", 19000],
+    ["Peach Drink Zero", 19000],
+    ["Cantata 175 ml", 19000],
+    ["Mineral Water 700 ml", 10000],
+    ["Iced Americano", 25000],
+    ["Iced Vanilla Latte", 39000],
+    ["Iced Cafe Latte", 35000],
+    ["Iced Cafe Mocha", 35000],
+    ["Iced Matcha Latte", 39000],
+    ["K-Iced Honey Citron Tea", 35000],
+    ["Iced Strawberry Latte", 39000],
+    ["Iced Milk Tea", 29000],
+    ["Lemon Iced Tea", 29000],
+    ["Iced Chocolate", 29000],
+    ["Iced Jasmine Tea", 29000],
+    ["Chocolate Strawberry Latte", 45000],
+    ["Hot Americano", 25000],
+    ["Hot K-Honey Citron Tea", 35000],
+    ["Hot Chocolate", 35000],
+    ["Hot Jasmine Tea", 29000],
+    ["Add On Sugar", 5000],
+    ["Add On Espresso", 8000],
+  ]],
 ];
+
+export const CATEGORIES = MENU_TABLE.map(([cat]) => cat);
+
+let seq = 0;
+export const SEED_MENU = MENU_TABLE.flatMap(([category, items]) =>
+  items.map(([name, price]) => ({ id: `m${String(++seq).padStart(3, "0")}`, name, category, price, desc: "", variants: [], image: "", available: true }))
+);
 
 export const SEED_USERS = [
   { id: "u-owner", name: "Dimas Pratama", email: "owner@zero100.id", password: "owner123", role: "owner", active: true },

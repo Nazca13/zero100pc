@@ -32,7 +32,7 @@ Di halaman login ada bagian **Masuk cepat untuk demo** sehingga tidak perlu meng
 1. **Buka alamat demo** di HP. Halaman pertama langsung menanyakan *"Kamu di PC nomor berapa?"*.
 2. **Ketuk nomor PC**, misalnya **REG-05**. Nomor yang dipilih muncul di bar bawah, lalu ketuk **Pilih menu**.
    - Di lapangan, pelanggan cukup *scan stiker QR* di meja dan langsung masuk ke langkah 3 tanpa memilih nomor.
-3. **Pilih menu.** Coba *Mie Pedas Level 1–5* → pilih level pedas → tulis catatan untuk dapur (opsional) → **Tambah ke Keranjang**.
+3. **Pilih menu.** Coba *Zero100 Ramen* → tulis catatan untuk dapur (opsional) → **Tambah ke Keranjang**.
 4. Ketuk **Lanjut bayar** → periksa pesanan → **Bayar via QRIS**.
 5. Halaman bayar menampilkan **QRIS dinamis** dengan nominal yang sudah terisi otomatis dan batas waktu bayar.
    - *Di demo ini tidak ada uang yang ditransfer.* Langsung ketuk **Saya Sudah Bayar**.
