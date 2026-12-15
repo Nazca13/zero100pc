@@ -1,0 +1,86 @@
+# Kredit foto menu
+
+Foto contoh untuk demo, dari [Openverse](https://openverse.org) dengan lisensi Creative Commons. Ganti dengan foto produk sendiri sebelum dipakai produksi.
+
+- `shin-ramyun.jpg` — "Nongshim Shin Ramyun 20210529 002" oleh Mobius6, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=106088781
+- `mie-two-tier-ramen.jpg` — "Korean Food, Ramen with Cheese" oleh Bertahan Luxing, CC BY 2.0, https://www.flickr.com/photos/148827460@N07/35170615440
+- `three-tier-ramen.jpg` — "Nongshim Shin Ramyun fried noodles 20210730 002" oleh Mobius6, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=108581930
+- `zero100-ramen.jpg` — "Ramen" oleh G.A.I.N, CC BY 2.0, https://www.flickr.com/photos/59496030@N02/12286664704
+- `k-my-favorite-ramen.jpg` — "ramyeon" oleh KOREA.NET - Official page of the Republic of Korea, CC BY-SA 2.0, https://www.flickr.com/photos/42438955@N05/4553953842
+- `rabokki.jpg` — "김가네김밥 행신역점 기본 김밥, 라볶이" oleh 우영맨, CC BY-SA 2.0, https://commons.wikimedia.org/w/index.php?curid=160916198
+- `buldak-ramen.jpg` — "Nongshim Shin Ramyun fried noodles 20210730 003" oleh Mobius6, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=108581929
+- `carbonara-buldak.jpg` — "Buldak & Carbonara" oleh Do09li27, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=59486181
+- `sichuan-chapagetti.jpg` — "Nongshim Chapagetti 20201120 003" oleh Mobius6, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=98428206
+- `chapagetti.jpg` — "ChapAgetti" oleh Dana L. Brown, CC BY-SA 2.0, https://www.flickr.com/photos/13612227@N02/49735653856
+- `sichuan-chapagetti-cheese-egg.jpg` — "짜파구리 타임! ^__^ (Jjapaguri time!)" oleh debbietingzon, CC BY 2.0, https://www.flickr.com/photos/32031278@N03/8903565212
+- `chapagetti-cheese-egg.jpg` — "매운 짜파구리~ (Spicy Jjapaguri) ^^~ #냠냠" oleh debbietingzon, CC BY 2.0, https://www.flickr.com/photos/32031278@N03/12434670534
+- `samyang-ramen.jpg` — "Samyang Ramen 20210730 002" oleh Mobius6, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=108576763
+- `neoguri-ramen.jpg` — "Nongshim Neoguri 20201112 003" oleh Mobius6, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=98426109
+- `shin-ramyun-toowoomba.jpg` — "ramyeon" oleh KOREA.NET - Official page of the Republic of Korea, CC BY-SA 2.0, https://www.flickr.com/photos/42438955@N05/4553315989
+- `sausage-kimchi-ramen.jpg` — "부대찌개 (Budae Jjigae)" oleh iGELig, CC BY 2.0, https://www.flickr.com/photos/32201475@N07/3171482115
+- `shin-stir-fried-ramen.jpg` — "Yaki Miso Ramen" oleh xenocerebral, CC BY-SA 2.0, https://www.flickr.com/photos/58708182@N05/7852448156
+- `indomie-goreng.jpg` — "File:2016 Indomie Mi Goreng Rendang NL 01.jpg" oleh Takeaway, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=48852595
+- `indomie-kuah.jpg` — "Instant noodle" oleh Zanpei, CC BY 2.0, https://www.flickr.com/photos/20448026@N00/316326689
+- `add-on-egg.jpg` — "Fried Egg" oleh Matthew Murdoch, CC BY 2.0, https://www.flickr.com/photos/54423233@N05/13916201522
+- `curry-rice.jpg` — "japanese curry rice" oleh boo_licious, CC BY 2.0, https://www.flickr.com/photos/71284893@N00/3266411532
+- `curry-rice-with-fried-shrimp.jpg` — "Japanese curry rice in Ho Chi Minh City" oleh pelican, CC BY-SA 2.0, https://www.flickr.com/photos/85936780@N00/23973213292
+- `curry-rice-with-fried-chicken.jpg` — "Chicken Katsu Curry on Rice - Kintochi" oleh avlxyz, CC BY-SA 2.0, https://www.flickr.com/photos/10559879@N00/2170458239
+- `chicken-mayo-rice.jpg` — "Donburi @ Daisho Grand Indonesia Foodcourt" oleh nSeika, CC BY 2.0, https://www.flickr.com/photos/33542052@N07/8217994537
+- `spicy-chicken-mayo-rice.jpg` — "Spicy stir-fry tofu [Mapa Dubu]" oleh KFoodaddict, CC BY 2.0, https://www.flickr.com/photos/61056459@N05/6229385375
+- `spam-mayo-teriyaki-rice.jpg` — "Spam Meal" oleh Bing Ramos from Quezon City, Philippines, CC BY 2.0, https://commons.wikimedia.org/w/index.php?curid=2213697
+- `beef-bulgogi-mayo-rice.jpg` — "Korean Beef Bulgogi Rice Bowl" oleh healthiermi, CC BY-SA 2.0, https://www.flickr.com/photos/54781600@N05/34817154336
+- `spicy-beef-bulgogi-rice.jpg` — "Spicy Pork Bulgogi" oleh KFoodaddict, CC BY 2.0, https://www.flickr.com/photos/61056459@N05/10374957283
+- `cheese-kimchi-fried-rice.jpg` — "Kimchi Fried rice with egg seaweed and cheese" oleh amanderson2, CC BY 2.0, https://www.flickr.com/photos/49399018@N00/14991377336
+- `k-spam-kimchi-fried-rice.jpg` — "Mmm... Spam fried rice" oleh jeffreyw, CC BY 2.0, https://www.flickr.com/photos/7927684@N03/7881502970
+- `sausage-kimchi-fried-rice.jpg` — "kimchi fried rice" oleh Stacy Spensley, CC BY 2.0, https://www.flickr.com/photos/21001756@N06/5669027552
+- `kimchi-fried-rice.jpg` — "Kimchi fried rice" oleh irrational_cat, CC BY-SA 2.0, https://www.flickr.com/photos/80335855@N00/4186813545
+- `k-cheese-tteokbokki.jpg` — "Cheese Tok Bok Ki - Let's Bap" oleh avlxyz, CC BY-SA 2.0, https://www.flickr.com/photos/10559879@N00/2194181311
+- `chicken-cheese-tteokbokki.jpg` — "떡볶이 Tteokbokki - Hello Cook AUD7" oleh avlxyz, CC BY-SA 2.0, https://www.flickr.com/photos/10559879@N00/3242611133
+- `gyoza-fritter.jpg` — "Kirasse Main Store: Fried Gyoza" oleh Dick Thomas Johnson, CC BY 2.0, https://www.flickr.com/photos/31029865@N06/15099395377
+- `seasoned-boneless-chicken.jpg` — "I made spicy Korean Yangnyeom chicken for lunch" oleh johl, CC BY 2.0, https://www.flickr.com/photos/37996627153@N01/49875659201
+- `popcorn-chicken.jpg` — "O'Cup Popcorn Chicken" oleh elsie.hui, CC BY 2.0, https://www.flickr.com/photos/91188380@N05/9071196321
+- `french-fries-cheddar-cheese.jpg` — "shake shack cheese fries" oleh goodiesfirst, CC BY 2.0, https://www.flickr.com/photos/49215102@N00/3864013284
+- `crispy-mac-cheese-bites.jpg` — "Mac And Cheese Bites @ STK Out" oleh David Berkowitz, CC BY 2.0, https://www.flickr.com/photos/25897810@N00/7598623628
+- `k-odeng-soup.jpg` — "Odeng (skewered fish cake soup), $3" oleh insatiablemunch, CC BY 2.0, https://www.flickr.com/photos/48041244@N05/17212072765
+- `fried-shrimp.jpg` — "Want fries with that?" oleh jeffreyw, CC BY 2.0, https://www.flickr.com/photos/7927684@N03/8489634036
+- `zero100-corndog.jpg` — "Korean Corn Dog with potato." oleh rjw1, CC BY-SA 2.0, https://www.flickr.com/photos/48524258@N00/54330160125
+- `beef-pepperoni-pizza.jpg` — "Little Caesars Soft Pretzel Crust Pepperoni Pizza Slice" oleh theimpulsivebuy, CC BY-SA 2.0, https://www.flickr.com/photos/27410581@N07/15171735319
+- `pepero.jpg` — "Pepero" oleh travel oriented, CC BY-SA 2.0, https://www.flickr.com/photos/99958070@N02/10529379034
+- `k-choco-traditional-mochi-1-pcs.jpg` — "Snacks with Anna: chocolate mochi." oleh WordRidden, CC BY 2.0, https://www.flickr.com/photos/97844767@N00/14196041318
+- `k-zec.jpg` — "Plaintain, Yuca and Sweet Potato Chips-2" oleh Dana Moos, CC BY 2.0, https://www.flickr.com/photos/32870650@N08/4043682645
+- `k-dream-cake-1-pcs.jpg` — "Choco•Pie" oleh Kinchan1, CC BY 2.0, https://www.flickr.com/photos/43515091@N08/4334666534
+- `pringles-original.jpg` — "Pringles chips" oleh Glane23, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=4529434
+- `pringles-sour-cream-onion.jpg` — "Pringles (German sausage)" oleh jetalone, CC BY 2.0, https://www.flickr.com/photos/92203585@N00/121048480
+- `pringles-cheesy-cheese.jpg` — "Pringles on a white plate..." oleh vages, CC BY-SA 2.0, https://www.flickr.com/photos/33027822@N08/3350279014
+- `blue-lemon-ade.jpg` — "blue lemonade" oleh goodiesfirst, CC BY 2.0, https://www.flickr.com/photos/49215102@N00/17140134562
+- `watermelon-ade.jpg` — "Watermelon Juice" oleh Sikachu!, CC BY 2.0, https://www.flickr.com/photos/68535680@N00/4782853161
+- `green-grape-ade.jpg` — "moistly eclipse" oleh Untitled blue, CC BY 2.0, https://www.flickr.com/photos/61728987@N00/20116329
+- `pineapple-ade.jpg` — "pineapple juice" oleh rjw1, CC BY-SA 2.0, https://www.flickr.com/photos/48524258@N00/8644050608
+- `sparkling-blue-lemon-ade.jpg` — "Chill and Refreshing..." oleh Sooraj Shajahan, CC BY 2.0, https://www.flickr.com/photos/39201728@N06/6026253238
+- `sparkling-watermelon-ade.jpg` — "Watermelon juice with vodka" oleh George M. Groutas, CC BY 2.0, https://www.flickr.com/photos/22083482@N03/7991502164
+- `sparkling-green-grape-ade.jpg` — "Mojito" oleh Valters Krontals, CC BY 2.0, https://www.flickr.com/photos/53442856@N06/7217269034
+- `sparkling-pineapple-ade.jpg` — "pineapple juice, and condiments" oleh PinkMoose, CC BY 2.0, https://www.flickr.com/photos/82072056@N00/4390844213
+- `coca-cola-can-330-ml.jpg` — "World Cup Coca-Cola Can" oleh Trenten Kelley, CC BY-ND 2.0, https://www.flickr.com/photos/85742444@N03/14653626304
+- `coca-cola-zero-330-ml.jpg` — "FIFA 2014 World Cup Soccer / Football Brasil 'Coca Cola Zero' 'Coke Zero' Brazil World Cup Futball" oleh JeepersMedia, CC BY 2.0, https://www.flickr.com/photos/39160147@N03/13979448280
+- `chilsung-cider.jpg` — "It's been a while. 칠성 싸이다 (Chilsung Cider)" oleh debbietingzon, CC BY 2.0, https://www.flickr.com/photos/32031278@N03/16944986240
+- `strawberry-fanta-330-ml.jpg` — "Fanta Strawberry Soda" oleh Phillip Pessar, CC BY 2.0, https://www.flickr.com/photos/25955895@N03/53821550681
+- `peach-drink.jpg` — "Bellini peach juice and schnapps champagne cocktail in a flute on a table next to assorted chocolate peanut butter and red velvet cake truffles with some blue and gold ribbon and confetti" oleh Berries.com, CC BY 2.0, https://www.flickr.com/photos/126560659@N06/16149494725
+- `mineral-water-700-ml.jpg` — "water bottle" oleh Muffet, CC BY 2.0, https://www.flickr.com/photos/53133240@N00/7985698964
+- `iced-americano.jpg` — "#latepost Iced Americano from Jamocha Cafe Ordered the 'large' size for QR 17. The coffee tasted a bit sour compared to what I usually get from SB or CBTL. Serving size is a lot smaller compared to the big coffee shop chains around Doha." oleh debbietingzon, CC BY 2.0, https://www.flickr.com/photos/32031278@N03/14310872584
+- `iced-vanilla-latte.jpg` — "Homemade iced latte in a mason jar. The only way to roll in this summer heat" oleh Annie Mueller, CC BY-SA 2.0, https://www.flickr.com/photos/39404326@N02/7646682542
+- `iced-cafe-latte.jpg` — "ice Coffee Latte" oleh junyaogura, CC BY 2.0, https://www.flickr.com/photos/73344268@N00/4823376116
+- `iced-cafe-mocha.jpg` — "Iced Mocha" oleh goblinbox_(queen_of_ad_hoc_bento), CC BY 2.0, https://www.flickr.com/photos/25977089@N00/8023621947
+- `iced-matcha-latte.jpg` — "Iced matcha latte" oleh aehdeschaine, CC BY-ND 2.0, https://www.flickr.com/photos/79016591@N07/14821389450
+- `k-iced-honey-citron-tea.jpg` — "Lemon Iced Tea" oleh star5112, CC BY-SA 2.0, https://www.flickr.com/photos/24509941@N00/1059893994
+- `iced-strawberry-latte.jpg` — "Strawberry milk" oleh benz_photography, CC BY 2.0, https://www.flickr.com/photos/26388885@N08/15987440066
+- `iced-milk-tea.jpg` — "Thai-style Ice Milk Tea - i Spicy AUD2.50" oleh avlxyz, CC BY-SA 2.0, https://www.flickr.com/photos/10559879@N00/4306478420
+- `lemon-iced-tea.jpg` — "Lemon Ice Tea" oleh Earls37a, CC BY 2.0, https://www.flickr.com/photos/36319610@N04/5969421728
+- `iced-chocolate.jpg` — "Iced Chocolate" oleh insatiablemunch, CC BY 2.0, https://www.flickr.com/photos/48041244@N05/14905732955
+- `iced-jasmine-tea.jpg` — "Ice-Lemon-Ice-Lemon-Ice-Lemon-Ice Tea at the Oak Door" oleh Jun Seita, CC BY 2.0, https://www.flickr.com/photos/90454079@N00/15682504799
+- `chocolate-strawberry-latte.jpg` — "Tango Berry Smoothie" oleh VegaTeam, CC BY 2.0, https://www.flickr.com/photos/59256189@N04/5867754540
+- `hot-americano.jpg` — "Americano" oleh modomatic, CC BY 2.0, https://www.flickr.com/photos/8550448@N07/2819582675
+- `hot-k-honey-citron-tea.jpg` — "유자차" oleh Lifetime Travelmates, CC BY-SA 2.0, https://www.flickr.com/photos/42372838@N00/5595362786
+- `hot-chocolate.jpg` — "hot chocolate" oleh Sean MacEntee, CC BY 2.0, https://www.flickr.com/photos/18090920@N07/16277789881
+- `hot-jasmine-tea.jpg` — "for You too?" oleh glasseyes view, CC BY-SA 2.0, https://www.flickr.com/photos/74708580@N00/8435765780
+- `add-on-sugar.jpg` — "Sugar Cubes" oleh rockindave1, CC BY 2.0, https://www.flickr.com/photos/63723146@N08/7164573186
+- `add-on-espresso.jpg` — "espresso shot" oleh Brian Legate, CC BY-SA 2.0, https://www.flickr.com/photos/60882028@N08/7176367881
